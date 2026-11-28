@@ -1,0 +1,163 @@
+# Dux Purple — KDE Plasma 6 Global Theme
+
+A Material You (Material Design 3) dark global theme for **KDE Plasma 6.8**, built
+around the exact **"Purple" palette from Dux Shell** (the niri/hyprland shell,
+formerly DankMaterialShell).
+
+![Preview](plasma/look-and-feel/dev.dux.purple/contents/previews/preview.png)
+
+## Palette
+
+Straight from `quickshell/Common/StockThemes.js` → `DARK.purple`:
+
+| Role                | Hex       |
+| ------------------- | --------- |
+| Primary             | `#D0BCFF` |
+| Primary container   | `#4F378B` |
+| Secondary           | `#CCC2DC` |
+| Surface / background| `#141218` |
+| Surface container   | `#211F24` |
+| Surface high        | `#2B292F` |
+| Surface highest     | `#36343A` |
+| Outline             | `#948F99` |
+| On surface          | `#E6E0E9` |
+
+Everything else (buttons, headers, tooltips, selections, links, terminal ANSI
+colors) is derived from those roles so the whole desktop stays on-palette.
+
+## What you get
+
+| Component | Details |
+| --------- | ------- |
+| **Global theme** | `Dux Purple` — applies colours, Plasma style, icons, cursor, decoration and splash in one click |
+| **Colour scheme** | `Dux Purple` — full KDE scheme (Window, View, Button, Header, Selection, Tooltip, Complementary, WM) |
+| **Plasma style** | `Dux Purple` — nine-slice rounded surfaces (14 px panel, 16 px popups, 12 px tooltips), translucent with adaptive transparency, subtle top highlight |
+| **Splash screen** | `Dux Purple` — dark Material glow, gradient "D" monogram, purple spinner |
+| **SDDM theme** | `DuxPurple` — matching greeter with aurora wallpaper, avatar picker, rounded password card, session/power controls and a live clock |
+| **Wallpaper** | 3840×2160 procedural aurora, generated from the same palette |
+| **Konsole schemes** | `Dux Purple` (solid) and `Dux Purple (Light Blur)` — matching ANSI palette; the blur scheme uses 88 % opacity + Konsole's native `Blur=true` |
+| **Window decoration** | Breeze (Tiny borders) — follows the scheme, so the titlebar is the same `#1A181E` |
+| **Icons** | `Colloid-Grey-Catppuccin-Dark` — plain Colloid with Catppuccin grey folders and a custom full-size Catppuccin-grey app-grid launcher (see [icons/README.md](icons/README.md)) |
+| **Bash prompt** | `Dux Purple` — two-line Catppuccin prompt with git status, Mocha `ls` colours and man-page colours |
+| **Cursor** | Breeze cursors |
+
+## Install
+
+```bash
+cd ~/DuxPurple-KDE
+./install.sh
+```
+
+The script copies everything into `~/.local/share`, applies the global theme and
+sets the wallpaper. To only install without applying:
+
+```bash
+./install.sh --no-apply
+```
+
+Then pick it manually in **System Settings → Appearance → Global Theme**.
+
+## SDDM login screen
+
+The matching greeter lives in [`sddm/DuxPurple`](sddm/DuxPurple). `install.sh`
+stages it in `~/.local/share/sddm/themes` (useful for testing), but SDDM only
+reads `/usr/share/sddm/themes`. **Selecting the staged theme in System Settings
+before doing the system-wide install will silently fall back to Breeze**, so
+make it the active login screen with:
+
+```bash
+./install.sh                 # install the theme files locally (if not done yet)
+sudo ./install-sddm.sh       # system-wide install + select it
+```
+
+`install-sddm.sh` copies the theme to `/usr/share/sddm/themes/DuxPurple` and
+writes `/etc/sddm.conf.d/10-dux-purple.conf` with `[Theme] Current=DuxPurple`.
+Use `--no-apply` to install without switching the active theme. Preview it
+without logging out:
+
+```bash
+sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/DuxPurple
+# (use plain `sddm-greeter` instead if your distro builds SDDM with Qt5)
+```
+
+Remove it with `sudo ./uninstall.sh` (the uninstaller only deletes its own
+drop-in and theme directory).
+
+> **Wayland note:** SDDM is the *login* screen. On Plasma Wayland the *lock*
+> screen is drawn by kscreenlocker, not SDDM — it follows the global theme's
+> colour scheme and wallpaper, which `install.sh` already applies. On X11,
+> SDDM handles both and this theme covers both.
+
+Colours, background, avatar display, clock format and card translucency are
+all editable in `sddm/DuxPurple/theme.conf` without touching QML.
+
+## Bash prompt
+
+A two-line Catppuccin-Mocha prompt is installed to
+`~/.local/share/dux-purple/bash/` and sourced from `~/.bashrc`:
+
+```
+╭─[user@host]─[~/DuxPurple-KDE]─[git:main ✓]
+╰─ ❯
+```
+
+- `#CBA6F7` user and prompt arrow, `#89B4FA` host, `#CDD6F4` path
+- git branch in green when clean, yellow with `*` when dirty
+- Mocha `ls` colours (`bash/dircolors`), coloured man pages and grep matches
+
+Open a new terminal, or run `source ~/.bashrc`, to activate it.
+
+## Recommended extras (one-time)
+
+The installer sets the panel icon size to **32 px** and panel thickness to
+**46 px**, which keeps the dock icons close together. These remaining layout
+choices are intentionally *not* forced:
+
+1. **Floating pill panel** — right-click the panel → *Enter Edit Mode* →
+   *More Options* → set **Floating** and **Adaptive** opacity. The panel
+   background is already drawn with 14 px rounded corners, so floating mode
+   gives you the Dux-style detached bar.
+2. **Blur** — *System Settings → Desktop Effects → Blur* (enable). Together with
+   adaptive transparency this gives the frosted Dux look.
+3. **Konsole** — the `Dux Purple (Light Blur)` profile is selected automatically. Enable *Desktop Effects → Blur*; to adjust the frosted look, use *Settings → Edit Current Profile → Appearance → Transparency*.
+4. **Accent colour** — *System Settings → Colors → Options → Accent colour*:
+   pick **Custom → `#D0BCFF`** if you want the lavender accent on window
+   buttons and focus rings (Plasma already derives it from the scheme on 6.8).
+
+## Uninstall
+
+```bash
+./uninstall.sh
+```
+
+Then re-apply `Breeze Dark` from *System Settings → Global Theme*.
+
+## Customising
+
+Everything is generated from `build.py` — edit the `P = {...}` palette at the
+top, run `python3 build.py && ./install.sh`, and the colour scheme, Plasma SVGs,
+splash, Konsole scheme, SDDM theme and wallpaper source are all regenerated
+consistently. The SDDM background is re-rendered at 1920×1080 so the greeter
+stays light; `preview.png` is an illustrative screenshot of that build.
+
+Useful knobs in `build.py`:
+
+- `frame_svg(..., r, opacity)` — corner radius and translucency of panel,
+  popups and tooltips (per variant: `widgets`, `translucent`, `opaque`, `solid`).
+- `wallpaper_svg()` — wallpaper composition.
+- `color_scheme()` — KDE colour role mapping.
+- `sddm_main_qml()` / `sddm_theme_conf()` — greeter layout, palette and options.
+
+## Compatibility
+
+- Plasma **6.8.x** (developed and verified on 6.8.3, KWin 6.8.3, Wayland).
+- Uses `KPackageStructure: Plasma/LookAndFeel`, `X-Plasma-API: 5.0` for the
+  desktop theme — the same metadata format as the stock Breeze packages.
+- Falls back to Breeze for any SVG not overridden, so third-party plasmoids
+  keep working.
+- No third-party dependencies, no compiled components, no Qt/Kvantum patches.
+
+## Credits
+
+Colour palette: [Dux Shell](https://duxlabs.dev) (Material You "Purple" preset).
+Built on Breeze by the KDE Visual Design Group. Licensed GPL-3.0-or-later.
