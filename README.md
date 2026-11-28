@@ -4,7 +4,9 @@ A Material You (Material Design 3) dark global theme for **KDE Plasma 6.8**, bui
 around the exact **"Purple" palette from Dux Shell** (the niri/hyprland shell,
 formerly DankMaterialShell).
 
-![Preview](plasma/look-and-feel/dev.dux.purple/contents/previews/preview.png)
+![Preview](plasma/look-and-feel/dev.dux.purple/contents/previews/fullscreenpreview.jpg)
+
+*Plasma global theme preview. [SDDM greeter preview](sddm/DuxPurple/preview.png).*
 
 ## Palette
 
@@ -33,7 +35,7 @@ colors) is derived from those roles so the whole desktop stays on-palette.
 | **Colour scheme** | `Dux Purple` — full KDE scheme (Window, View, Button, Header, Selection, Tooltip, Complementary, WM) |
 | **Plasma style** | `Dux Purple` — nine-slice rounded surfaces (14 px panel, 16 px popups, 12 px tooltips), translucent with adaptive transparency, subtle top highlight |
 | **Splash screen** | `Dux Purple` — dark Material glow, gradient "D" monogram, purple spinner |
-| **SDDM theme** | `DuxPurple` — matching greeter with aurora wallpaper, avatar picker, rounded password card, session/power controls and a live clock |
+| **SDDM theme** | `DuxPurple` — matching greeter with aurora wallpaper, centered bold clock, rounded password card with a plain username field, session/power controls |
 | **Wallpaper** | 3840×2160 procedural aurora, generated from the same palette |
 | **Konsole schemes** | `Dux Purple` (solid) and `Dux Purple (Light Blur)` — matching ANSI palette; the blur scheme uses 88 % opacity + Konsole's native `Blur=true` |
 | **Window decoration** | Breeze (Tiny borders) — follows the scheme, so the titlebar is the same `#1A181E` |
@@ -88,8 +90,9 @@ drop-in and theme directory).
 > colour scheme and wallpaper, which `install.sh` already applies. On X11,
 > SDDM handles both and this theme covers both.
 
-Colours, background, avatar display, clock format and card translucency are
-all editable in `sddm/DuxPurple/theme.conf` without touching QML.
+Colours, background, clock format, power buttons and card translucency are
+editable in `sddm/DuxPurple/theme.conf` without touching QML. The greeter uses
+a plain username field — the old avatar picker and logo were removed.
 
 ## Bash prompt
 
@@ -138,7 +141,9 @@ Everything is generated from `build.py` — edit the `P = {...}` palette at the
 top, run `python3 build.py && ./install.sh`, and the colour scheme, Plasma SVGs,
 splash, Konsole scheme, SDDM theme and wallpaper source are all regenerated
 consistently. The SDDM background is re-rendered at 1920×1080 so the greeter
-stays light; `preview.png` is an illustrative screenshot of that build.
+stays light. The greeter preview at `sddm/DuxPurple/preview.png` is rendered
+from the current QML; the image at the top of this README is the Plasma
+global-theme preview.
 
 Useful knobs in `build.py`:
 
