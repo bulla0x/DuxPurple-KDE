@@ -165,4 +165,7 @@ Useful knobs in `build.py`:
 ## Credits
 
 Colour palette: [Dux Shell](https://duxlabs.dev) (Material You "Purple" preset).
+Icons: [Colloid](https://github.com/vinceliuice/Colloid-icon-theme) by vinceliuice
+(Catppuccin grey variant, with a custom app-grid launcher — see
+[icons/README.md](icons/README.md)).
 Built on Breeze by the KDE Visual Design Group. Licensed GPL-3.0-or-later.
