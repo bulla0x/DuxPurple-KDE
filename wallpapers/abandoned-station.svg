@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <defs>
+    <linearGradient id="air" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0D0B11"/>
+      <stop offset="0.46" stop-color="#211F24"/>
+      <stop offset="0.78" stop-color="#36343A"/>
+      <stop offset="1" stop-color="#141218"/>
+    </linearGradient>
+    <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#F9E2AF" stop-opacity="0.55"/>
+      <stop offset="0.35" stop-color="#CBA6F7" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#CBA6F7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="depthGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#D0BCFF" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#4F378B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#585B70"/>
+      <stop offset="1" stop-color="#181825"/>
+    </linearGradient>
+    <linearGradient id="platform" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B292F"/>
+      <stop offset="1" stop-color="#11111B"/>
+    </linearGradient>
+    <linearGradient id="fog" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A6ADC8" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#A6ADC8" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#A6ADC8" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="50%" cy="48%" r="74%">
+      <stop offset="0.52" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.68"/>
+    </radialGradient>
+    <filter id="blurXL" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="200"/>
+    </filter>
+    <filter id="blurL" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="80"/>
+    </filter>
+    <filter id="blurM" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <filter id="blurS" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+
+  <rect width="100%" height="100%" fill="url(#air)"/>
+
+  <!-- distant light at the end of the tracks -->
+  <ellipse cx="1920" cy="1010" rx="820" ry="560" fill="url(#depthGlow)" filter="url(#blurXL)"/>
+
+  <!-- station roof and beams -->
+  <g fill="#11111B" stroke="#585B70" stroke-opacity="0.35" stroke-width="4">
+    <path d="M0,360 L3840,360 L3840,470 L0,470 Z"/>
+    <path d="M0,470 L620,560 L620,620 L0,540 Z"/>
+    <path d="M3840,470 L3220,560 L3220,620 L3840,540 Z"/>
+    <path d="M240,470 L330,470 L360,1660 L250,1660 Z"/>
+    <path d="M960,470 L1040,470 L1060,1500 L970,1500 Z"/>
+    <path d="M2800,470 L2880,470 L2870,1500 L2780,1500 Z"/>
+    <path d="M3510,470 L3600,470 L3590,1660 L3480,1660 Z"/>
+  </g>
+
+  <!-- hanging lamp -->
+  <path d="M1920,360 L1920,700" stroke="#0D0B11" stroke-width="10"/>
+  <ellipse cx="1920" cy="760" rx="560" ry="560" fill="url(#lampGlow)" filter="url(#blurXL)"/>
+  <path d="M1860,700 L1980,700 L2010,760 L1830,760 Z" fill="#2B292F" stroke="#CBA6F7" stroke-opacity="0.4" stroke-width="3"/>
+  <ellipse cx="1920" cy="766" rx="62" ry="16" fill="#F9E2AF" opacity="0.85" filter="url(#blurS)"/>
+
+  <!-- fog layers -->
+  <rect x="0" y="900" width="3840" height="520" fill="url(#fog)" filter="url(#blurL)"/>
+  <path d="M0,1240 C700,1160 1300,1300 1920,1180 C2540,1060 3200,1260 3840,1120 L3840,1500 L0,1500 Z"
+        fill="#A6ADC8" opacity="0.10" filter="url(#blurL)"/>
+
+  <!-- platform slabs -->
+  <path d="M0,1480 L1360,1180 L1360,2160 L0,2160 Z" fill="url(#platform)"/>
+  <path d="M3840,1480 L2480,1180 L2480,2160 L3840,2160 Z" fill="url(#platform)"/>
+  <g stroke="#585B70" stroke-opacity="0.22" stroke-width="3" fill="none">
+    <path d="M0,1660 L1360,1280 M0,1840 L1360,1400 M0,2040 L1360,1540"/>
+    <path d="M3840,1660 L2480,1280 M3840,1840 L2480,1400 M3840,2040 L2480,1540"/>
+  </g>
+
+  <!-- track bed -->
+  <path d="M1360,1180 L2480,1180 L3840,2160 L0,2160 Z" fill="#181825"/>
+
+  <!-- rails converging to the vanishing point -->
+  <g fill="url(#rail)">
+    <path d="M1620,1180 L1660,1180 L1220,2160 L1080,2160 Z"/>
+    <path d="M2180,1180 L2220,1180 L2760,2160 L2620,2160 Z"/>
+    <path d="M1780,1180 L1800,1180 L1660,2160 L1580,2160 Z"/>
+    <path d="M2040,1180 L2060,1180 L2260,2160 L2180,2160 Z"/>
+  </g>
+  <g stroke="#CBA6F7" stroke-opacity="0.20" stroke-width="3" fill="none">
+    <path d="M1640,1180 L1150,2160 M2200,1180 L2690,2160"/>
+  </g>
+
+  <!-- sleepers -->
+  <g stroke="#0D0B11" stroke-width="16" opacity="0.75">
+    <path d="M1560,1280 H2280 M1500,1360 H2340 M1420,1460 H2420 M1320,1580 H2520 M1200,1740 H2640 M1040,1940 H2800"/>
+  </g>
+
+  <!-- overgrown weeds -->
+  <g fill="none" stroke="#11111B" stroke-width="8" stroke-linecap="round" opacity="0.9">
+    <path d="M300,2160 C330,2020 280,1900 340,1780 M360,2160 C400,2040 380,1940 420,1860"/>
+    <path d="M900,2160 C940,2040 900,1920 950,1820 M980,2160 C1020,2060 1000,1960 1050,1880"/>
+    <path d="M2920,2160 C2960,2040 2920,1920 2970,1820 M3000,2160 C3040,2060 3020,1960 3070,1880"/>
+    <path d="M3560,2160 C3600,2020 3550,1900 3610,1780 M3620,2160 C3660,2040 3640,1940 3680,1860"/>
+  </g>
+
+  <!-- dust motes in the lamp light -->
+  <g fill="#F9E2AF" opacity="0.5">
+    <circle cx="1620" cy="900" r="5"/><circle cx="1780" cy="1020" r="4"/>
+    <circle cx="2060" cy="940" r="6"/><circle cx="2240" cy="1100" r="4"/>
+    <circle cx="1500" cy="1240" r="5"/><circle cx="2380" cy="1280" r="5"/>
+  </g>
+
+  <rect width="100%" height="100%" fill="url(#vignette)"/>
+</svg>

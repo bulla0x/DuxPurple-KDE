@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0D0B11"/>
+      <stop offset="0.42" stop-color="#181825"/>
+      <stop offset="0.78" stop-color="#313244"/>
+      <stop offset="1" stop-color="#1E1E2E"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#CDD6F4" stop-opacity="0.55"/>
+      <stop offset="0.35" stop-color="#B4BEFE" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#89B4FA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="auroraA" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#CBA6F7" stop-opacity="0"/>
+      <stop offset="0.25" stop-color="#CBA6F7" stop-opacity="0.42"/>
+      <stop offset="0.55" stop-color="#94E2D5" stop-opacity="0.30"/>
+      <stop offset="0.8" stop-color="#89B4FA" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#89B4FA" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="auroraB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F38BA8" stop-opacity="0"/>
+      <stop offset="0.35" stop-color="#F38BA8" stop-opacity="0.26"/>
+      <stop offset="0.65" stop-color="#CBA6F7" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#CBA6F7" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="mountFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#585B70"/>
+      <stop offset="1" stop-color="#313244"/>
+    </linearGradient>
+    <linearGradient id="mountNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#313244"/>
+      <stop offset="1" stop-color="#181825"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#45475A"/>
+      <stop offset="0.2" stop-color="#2B292F"/>
+      <stop offset="1" stop-color="#0D0B11"/>
+    </linearGradient>
+    <linearGradient id="reflection" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#CDD6F4" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#89B4FA" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="50%" cy="45%" r="72%">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.6"/>
+    </radialGradient>
+    <filter id="blurXL" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="200"/>
+    </filter>
+    <filter id="blurL" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="80"/>
+    </filter>
+    <filter id="blurM" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+  </defs>
+
+  <rect width="100%" height="100%" fill="url(#night)"/>
+
+  <!-- stars -->
+  <g fill="#CDD6F4">
+    <circle cx="320" cy="260" r="3" opacity="0.8"/><circle cx="680" cy="420" r="2.4" opacity="0.6"/>
+    <circle cx="1040" cy="180" r="2.8" opacity="0.75"/><circle cx="1420" cy="360" r="2" opacity="0.55"/>
+    <circle cx="1780" cy="220" r="3.2" opacity="0.85"/><circle cx="2140" cy="460" r="2.2" opacity="0.6"/>
+    <circle cx="2520" cy="280" r="2.6" opacity="0.7"/><circle cx="2960" cy="400" r="3" opacity="0.8"/>
+    <circle cx="3340" cy="200" r="2.4" opacity="0.65"/><circle cx="3660" cy="500" r="2.8" opacity="0.75"/>
+    <circle cx="500" cy="700" r="2" opacity="0.5"/><circle cx="1240" cy="640" r="2.4" opacity="0.6"/>
+    <circle cx="2280" cy="700" r="2.2" opacity="0.55"/><circle cx="3120" cy="660" r="2.6" opacity="0.65"/>
+  </g>
+
+  <!-- moon -->
+  <ellipse cx="2680" cy="540" rx="620" ry="620" fill="url(#moonGlow)" filter="url(#blurXL)"/>
+  <circle cx="2680" cy="540" r="176" fill="#CDD6F4"/>
+  <circle cx="2680" cy="540" r="176" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="3"/>
+
+  <!-- aurora ribbons -->
+  <g filter="url(#blurL)">
+    <path d="M-400,760 C500,420 1200,980 2000,620 C2800,260 3300,760 4300,420"
+          fill="none" stroke="url(#auroraA)" stroke-width="190" stroke-linecap="round"/>
+    <path d="M-300,980 C600,700 1300,1120 2100,820 C2900,520 3400,940 4300,660"
+          fill="none" stroke="url(#auroraB)" stroke-width="120" stroke-linecap="round"/>
+  </g>
+  <g filter="url(#blurM)" opacity="0.55">
+    <path d="M200,700 C900,520 1500,900 2300,640 C3000,420 3500,720 4100,520"
+          fill="none" stroke="#94E2D5" stroke-width="12" stroke-linecap="round" opacity="0.5"/>
+    <path d="M700,860 C1300,700 1900,1010 2600,780 C3200,590 3600,820 4100,680"
+          fill="none" stroke="#CBA6F7" stroke-width="9" stroke-linecap="round" opacity="0.45"/>
+  </g>
+
+  <!-- mountain ridges -->
+  <path d="M0,1380 L420,1080 L760,1260 L1180,900 L1560,1240 L1980,860 L2380,1220 L2820,940 L3260,1260 L3660,1020 L3840,1180 L3840,2160 L0,2160 Z"
+        fill="url(#mountFar)" opacity="0.9"/>
+  <path d="M0,1580 L380,1320 L820,1520 L1260,1180 L1700,1500 L2120,1160 L2560,1450 L3000,1200 L3440,1460 L3840,1280 L3840,2160 L0,2160 Z"
+        fill="url(#mountNear)"/>
+
+  <!-- lake -->
+  <path d="M0,1700 C900,1680 1500,1710 2200,1680 C2900,1650 3400,1690 3840,1660 L3840,2160 L0,2160 Z"
+        fill="url(#lake)"/>
+  <g opacity="0.6">
+    <ellipse cx="2680" cy="1820" rx="230" ry="7" fill="url(#reflection)"/>
+    <ellipse cx="2680" cy="1900" rx="330" ry="6" fill="url(#reflection)" opacity="0.8"/>
+    <ellipse cx="2680" cy="1990" rx="440" ry="5" fill="url(#reflection)" opacity="0.6"/>
+    <ellipse cx="2680" cy="2080" rx="560" ry="4" fill="url(#reflection)" opacity="0.45"/>
+  </g>
+  <g filter="url(#blurM)" opacity="0.25">
+    <path d="M400,1800 H1600 M2200,1860 H3400" stroke="#94E2D5" stroke-width="5"/>
+  </g>
+
+  <!-- pine tree silhouettes -->
+  <g fill="#0D0B11">
+    <path d="M180,2160 L230,1780 L280,2160 Z M120,1980 L230,1660 L340,1980 Z M150,1880 L230,1580 L310,1880 Z"/>
+    <path d="M620,2160 L670,1820 L720,2160 Z M560,2020 L670,1700 L780,2020 Z M590,1920 L670,1620 L750,1920 Z"/>
+    <path d="M3450,2160 L3500,1800 L3550,2160 Z M3390,2000 L3500,1680 L3610,2000 Z M3420,1900 L3500,1600 L3580,1900 Z"/>
+    <path d="M3740,2160 L3790,1850 L3840,2160 Z M3690,2050 L3790,1740 L3890,2050 Z"/>
+  </g>
+
+  <rect width="100%" height="100%" fill="url(#vignette)"/>
+</svg>

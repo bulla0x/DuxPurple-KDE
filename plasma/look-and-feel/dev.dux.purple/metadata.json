@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Dux Purple",
+                "Email": ""
+            }
+        ],
+        "Category": "",
+        "Description": "A Material You dark theme for KDE Plasma, based on the Dux Shell Purple palette",
+        "Id": "dev.dux.purple",
+        "License": "GPL-3.0-or-later",
+        "Name": "Dux Purple",
+        "Version": "1.0.0",
+        "Website": "https://duxlabs.dev"
+    }
+}

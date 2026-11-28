@@ -1,0 +1,48 @@
+# Icons for Dux Purple
+
+Pure **Colloid**, no Papirus. The global theme selects
+`Colloid-Grey-Catppuccin-Dark`: Colloid's **Catppuccin** folder scheme with the
+**grey** folder colour, which suits the dark Plasma surfaces without adding
+another palette on top.
+
+## One-time setup (Arch)
+
+```bash
+git clone --depth 1 https://github.com/vinceliuice/Colloid-icon-theme.git
+cd Colloid-icon-theme
+./install.sh -s catppuccin -t grey -p -a
+```
+
+`-p` swaps the Apple logo for the KDE Plasma glyph and `-a` installs the
+alternative file-manager/software-centre icons. The generated theme names are:
+
+```
+Colloid-Grey-Catppuccin
+Colloid-Grey-Catppuccin-Dark      ← used by the global theme
+Colloid-Grey-Catppuccin-Light
+```
+
+## Launcher icon
+
+`start-here-grid.svg` is a custom Catppuccin-grey app-grid icon — nine rounded
+tiles in `#CDD6F4 → #7F849C` greys, with one mauve (`#CBA6F7 → #B49CFF`) tile
+and a small white sparkle. It fills the whole canvas so the panel launcher is
+the same visual weight as the other panel icons.
+
+`build-icons.sh` symlinks it over **all** launcher glyph names
+(`start-here`, `start-here-kde`, `start-here-kde-plasma`) in every variant.
+Kickoff uses `start-here-kde`, which is why overriding only `start-here.svg`
+left the launcher looking small.
+
+```bash
+./icons/build-icons.sh     # rebuild the launcher overrides
+```
+
+The script also removes leftovers from the earlier Papirus hybrid experiment
+(`Papirus*`, `DuxPurple`, `Colloid-Purple*`) and deletes Colloid's unused purple
+folder variants, so only the grey/Catppuccin folders remain.
+
+## Reverting
+
+`../uninstall.sh` deletes the sparkle symlinks. Reinstalling Colloid restores
+the stock launcher glyph.

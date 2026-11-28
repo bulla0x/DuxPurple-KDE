@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17141D"/>
+      <stop offset="0.45" stop-color="#141218"/>
+      <stop offset="1" stop-color="#0D0B11"/>
+    </linearGradient>
+
+    <radialGradient id="glowA" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#D0BCFF" stop-opacity="0.42"/>
+      <stop offset="0.35" stop-color="#A88BFF" stop-opacity="0.22"/>
+      <stop offset="0.7" stop-color="#7C5CD6" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#7C5CD6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#7C5CD6" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#7C5CD6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowC" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#EFB8C8" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#EFB8C8" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="ribbonA" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D0BCFF" stop-opacity="0"/>
+      <stop offset="0.18" stop-color="#D0BCFF" stop-opacity="0.30"/>
+      <stop offset="0.48" stop-color="#B49CFF" stop-opacity="0.50"/>
+      <stop offset="0.72" stop-color="#9D7BFF" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#7C5CD6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ribbonB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8B5CF6" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="#8B5CF6" stop-opacity="0.22"/>
+      <stop offset="0.6" stop-color="#D0BCFF" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#D0BCFF" stop-opacity="0"/>
+    </linearGradient>
+
+    <filter id="blurXL" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="220"/>
+    </filter>
+    <filter id="blurL" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="110"/>
+    </filter>
+    <filter id="blurM" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="55"/>
+    </filter>
+    <filter id="blurS" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+
+    <radialGradient id="vignette" cx="50%" cy="45%" r="72%">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.55"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="100%" height="100%" fill="url(#bg)"/>
+
+  <!-- soft ambient light -->
+  <ellipse cx="2688" cy="518" rx="1306" ry="907" fill="url(#glowA)" filter="url(#blurXL)"/>
+  <ellipse cx="922" cy="1901" rx="1152" ry="734" fill="url(#glowB)" filter="url(#blurXL)"/>
+
+  <!-- flowing silk ribbons -->
+  <g filter="url(#blurM)">
+    <path d="M -700,1980 C 420,1760 950,1650 1600,1230 C 2300,860 2880,900 4500,400"
+          fill="none" stroke="url(#ribbonA)" stroke-width="220" stroke-linecap="round"/>
+    <path d="M -700,1420 C 480,1200 980,1360 1740,1050 C 2480,750 3200,700 4500,230"
+          fill="none" stroke="url(#ribbonB)" stroke-width="110" stroke-linecap="round"/>
+  </g>
+
+  <!-- crisp highlight strands -->
+  <g filter="url(#blurS)" opacity="0.75">
+    <path d="M 120,1730 C 1150,1470 1600,1560 2250,1270 C 2900,980 3450,1010 4180,650"
+          fill="none" stroke="#D0BCFF" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+    <path d="M 620,1180 C 1350,1010 1800,1150 2400,880 C 3000,610 3500,640 4200,380"
+          fill="none" stroke="#EFB8C8" stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+  </g>
+
+  <rect width="100%" height="100%" fill="url(#vignette)"/>
+</svg>

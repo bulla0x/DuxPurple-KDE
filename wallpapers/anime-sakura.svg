@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#11111B"/>
+      <stop offset="0.38" stop-color="#2B292F"/>
+      <stop offset="0.72" stop-color="#4F378B" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="#181825"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#F38BA8" stop-opacity="0.55"/>
+      <stop offset="0.45" stop-color="#CBA6F7" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#CBA6F7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F5B8E2"/>
+      <stop offset="0.5" stop-color="#CBA6F7"/>
+      <stop offset="1" stop-color="#B49CFF"/>
+    </linearGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#45475A"/>
+      <stop offset="1" stop-color="#313244"/>
+    </linearGradient>
+    <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#313244"/>
+      <stop offset="1" stop-color="#211F24"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#181825"/>
+      <stop offset="1" stop-color="#0D0B11"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#CBA6F7" stop-opacity="0.30"/>
+      <stop offset="0.25" stop-color="#585B70" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#11111B"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="50%" cy="45%" r="72%">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.62"/>
+    </radialGradient>
+    <filter id="blurXL" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="180"/>
+    </filter>
+    <filter id="blurL" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="70"/>
+    </filter>
+    <filter id="blurS" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+
+  <rect width="100%" height="100%" fill="url(#sky)"/>
+
+  <!-- glowing sunset sun -->
+  <ellipse cx="2860" cy="690" rx="700" ry="700" fill="url(#sunGlow)" filter="url(#blurXL)"/>
+  <circle cx="2860" cy="690" r="272" fill="url(#sun)"/>
+  <circle cx="2860" cy="690" r="272" fill="none" stroke="#F5B8E2" stroke-opacity="0.35" stroke-width="4"/>
+
+  <!-- soft cloud bands -->
+  <g filter="url(#blurL)" opacity="0.5">
+    <ellipse cx="900" cy="620" rx="640" ry="62" fill="#CDD6F4" opacity="0.22"/>
+    <ellipse cx="2100" cy="520" rx="520" ry="48" fill="#F5B8E2" opacity="0.20"/>
+    <ellipse cx="3400" cy="900" rx="700" ry="70" fill="#B49CFF" opacity="0.18"/>
+  </g>
+
+  <!-- layered hills -->
+  <path d="M0,1420 C420,1290 760,1340 1120,1210 C1500,1070 1820,1180 2180,1090 C2600,990 3020,1080 3840,900 L3840,2160 L0,2160 Z"
+        fill="url(#hillFar)" opacity="0.92"/>
+  <path d="M0,1620 C520,1510 900,1580 1320,1460 C1760,1330 2140,1460 2560,1350 C3000,1240 3440,1320 3840,1200 L3840,2160 L0,2160 Z"
+        fill="url(#hillMid)"/>
+
+  <!-- calm water plane -->
+  <path d="M0,1780 C900,1740 1500,1790 2200,1740 C2900,1690 3400,1740 3840,1700 L3840,2160 L0,2160 Z"
+        fill="url(#water)"/>
+  <g opacity="0.55" filter="url(#blurS)">
+    <ellipse cx="2860" cy="1880" rx="300" ry="10" fill="#F5B8E2"/>
+    <ellipse cx="2860" cy="1960" rx="420" ry="9" fill="#CBA6F7" opacity="0.8"/>
+    <ellipse cx="2860" cy="2050" rx="540" ry="8" fill="#B49CFF" opacity="0.6"/>
+  </g>
+
+  <!-- torii gate silhouette -->
+  <g fill="#11111B" stroke="#CBA6F7" stroke-opacity="0.28" stroke-width="3">
+    <path d="M980,1150 L1030,1150 L1010,1850 L960,1850 Z"/>
+    <path d="M1640,1150 L1690,1150 L1710,1850 L1660,1850 Z"/>
+    <path d="M900,1080 C1180,1020 1480,1020 1770,1080 L1770,1140 C1480,1085 1180,1085 900,1140 Z"/>
+    <path d="M940,1210 C1220,1170 1460,1170 1740,1210 L1740,1252 C1460,1216 1220,1216 940,1252 Z"/>
+  </g>
+
+  <!-- cherry tree trunk and branches -->
+  <g fill="none" stroke="#0D0B11" stroke-linecap="round">
+    <path d="M3840,2160 C3720,1880 3620,1640 3400,1420 C3260,1270 3100,1120 2920,1010" stroke-width="86"/>
+    <path d="M3400,1420 C3260,1360 3080,1320 2880,1290" stroke-width="42"/>
+    <path d="M3100,1130 C2960,1080 2780,1060 2600,1060" stroke-width="38"/>
+    <path d="M3620,1640 C3500,1580 3360,1560 3220,1560" stroke-width="34"/>
+  </g>
+
+  <!-- blossom clusters -->
+  <g>
+    <g fill="#F5B8E2" opacity="0.92">
+      <circle cx="2920" cy="1000" r="88"/><circle cx="3020" cy="960" r="72"/>
+      <circle cx="2820" cy="1060" r="76"/><circle cx="3100" cy="1100" r="64"/>
+      <circle cx="2700" cy="1120" r="58"/><circle cx="2860" cy="1160" r="52"/>
+      <circle cx="2600" cy="1060" r="54"/><circle cx="3160" cy="1010" r="48"/>
+      <circle cx="2880" cy="1290" r="70"/><circle cx="3000" cy="1320" r="58"/>
+      <circle cx="2740" cy="1310" r="52"/><circle cx="3100" cy="1360" r="44"/>
+      <circle cx="3220" cy="1560" r="54"/><circle cx="3340" cy="1580" r="46"/>
+      <circle cx="3500" cy="1620" r="50"/><circle cx="3400" cy="1500" r="42"/>
+    </g>
+    <g fill="#CBA6F7" opacity="0.72">
+      <circle cx="2960" cy="1030" r="46"/><circle cx="2780" cy="1090" r="42"/>
+      <circle cx="3120" cy="1070" r="38"/><circle cx="2840" cy="1330" r="40"/>
+      <circle cx="3060" cy="1350" r="34"/><circle cx="3280" cy="1550" r="32"/>
+    </g>
+    <g fill="#D0BCFF" opacity="0.55">
+      <circle cx="3040" cy="1000" r="26"/><circle cx="2880" cy="1120" r="22"/>
+      <circle cx="2960" cy="1310" r="24"/><circle cx="3340" cy="1600" r="20"/>
+    </g>
+  </g>
+
+  <!-- drifting petals -->
+  <g fill="#F5B8E2" opacity="0.85">
+    <ellipse cx="2250" cy="760" rx="11" ry="6" transform="rotate(24 2250 760)"/>
+    <ellipse cx="2480" cy="920" rx="9" ry="5" transform="rotate(-18 2480 920)"/>
+    <ellipse cx="2020" cy="1180" rx="10" ry="5" transform="rotate(40 2020 1180)"/>
+    <ellipse cx="2640" cy="1400" rx="8" ry="4" transform="rotate(-30 2640 1400)"/>
+    <ellipse cx="1720" cy="980" rx="9" ry="5" transform="rotate(15 1720 980)"/>
+    <ellipse cx="1380" cy="1320" rx="8" ry="4" transform="rotate(-42 1380 1320)"/>
+    <ellipse cx="3180" cy="1740" rx="10" ry="5" transform="rotate(28 3180 1740)"/>
+    <ellipse cx="960" cy="1640" rx="8" ry="4" transform="rotate(-12 960 1640)"/>
+  </g>
+
+  <rect width="100%" height="100%" fill="url(#vignette)"/>
+</svg>

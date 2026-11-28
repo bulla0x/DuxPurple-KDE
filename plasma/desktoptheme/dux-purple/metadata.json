@@ -1,0 +1,19 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Dux Purple",
+                "Email": ""
+            }
+        ],
+        "Category": "",
+        "Description": "Dux Purple Plasma style — rounded, translucent Material You surfaces",
+        "EnabledByDefault": true,
+        "Id": "dux-purple",
+        "License": "GPL-3.0-or-later",
+        "Name": "Dux Purple",
+        "Version": "1.0.0",
+        "Website": "https://duxlabs.dev"
+    },
+    "X-Plasma-API": "5.0"
+}

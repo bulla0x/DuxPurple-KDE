@@ -1,0 +1,7 @@
+# Python bytecode cache (created whenever build.py is imported/run)
+__pycache__/
+*.py[cod]
+
+# Editor / OS noise
+.DS_Store
+*.swp

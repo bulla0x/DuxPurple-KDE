@@ -1,0 +1,15 @@
+[SddmGreeterTheme]
+Name=Dux Purple
+Description=Material You dark greeter matching the Dux Purple global theme
+Author=Dux Purple
+Copyright=(c) 2026 Dux Purple
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.0.0
+Website=https://duxlabs.dev
+Screenshot=preview.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=dux-purple-sddm
+Theme-API=2.0
+QtVersion=6

@@ -1,0 +1,12 @@
+PID: 47950 START: 1795890229075095040 :+++++++++++++++NEW COMMAND+++++++++++++++++++ starting new command: init [sid=repo-20261128T182344Z-P0000bb4e/repo-20261128T182349Z-P0000bb4e]
+
+PID: 47950 START: 1795890229075925504 :git command None ['git', 'var', 'GIT_DEFAULT_BRANCH'] with debug: : git var GIT_DEFAULT_BRANCH 1>| 2>|
+
+PID: 47950 END: 1795890229076591616 :git command None ['git', 'var', 'GIT_DEFAULT_BRANCH'] with debug: : git var GIT_DEFAULT_BRANCH 1>| 2>|
+
+PID: 47950 START: 1795890229077214720 :git command None ['git', 'config', '--get', 'trace2.eventtarget'] with debug: : git config --get trace2.eventtarget 1>| 2>|
+
+PID: 47950 END: 1795890229077843968 :git command None ['git', 'config', '--get', 'trace2.eventtarget'] with debug: : git config --get trace2.eventtarget 1>| 2>|
+
+PID: 47950 END: 1795890229077882368 :+++++++++++++++NEW COMMAND+++++++++++++++++++ starting new command: init [sid=repo-20261128T182344Z-P0000bb4e/repo-20261128T182349Z-P0000bb4e]
+

@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Dux Purple — installer for KDE Plasma 6
+# Usage: ./install.sh [--no-apply]
+set -euo pipefail
+
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+APPLY=1
+[[ "${1:-}" == "--no-apply" ]] && APPLY=0
+
+echo ":: Installing Dux Purple into $DATA"
+
+# Icon finishing step: pure Colloid (Catppuccin grey) + custom launcher glyph.
+# Silently skipped if the Colloid variant is not installed.
+if [[ -x "$SRC/icons/build-icons.sh" ]]; then
+    "$SRC/icons/build-icons.sh" || echo "  ! icon theme skipped (see icons/README.md)"
+fi
+
+install -d "$DATA/color-schemes" \
+           "$DATA/plasma/desktoptheme" \
+           "$DATA/plasma/look-and-feel" \
+           "$DATA/konsole" \
+           "$DATA/wallpapers/DuxPurple" \
+           "$DATA/sddm/themes"
+
+cp -f "$SRC/color-schemes/DuxPurple.colors" "$DATA/color-schemes/"
+rm -f  "$DATA/konsole/DuxPurple.colors"          # Konsole 6 reads *.colorscheme
+cp -f  "$SRC"/konsole/*.colorscheme              "$DATA/konsole/"
+cp -f  "$SRC"/konsole/*.profile                  "$DATA/konsole/"
+
+install -d "$DATA/dux-purple/bash"
+cp -f "$SRC"/bash/* "$DATA/dux-purple/bash/"
+
+rm -rf "$DATA/plasma/desktoptheme/dux-purple" \
+       "$DATA/plasma/look-and-feel/dev.dux.purple"
+cp -r "$SRC/plasma/desktoptheme/dux-purple"    "$DATA/plasma/desktoptheme/"
+cp -r "$SRC/plasma/look-and-feel/dev.dux.purple" "$DATA/plasma/look-and-feel/"
+
+cp -f "$SRC"/wallpapers/*.png "$DATA/wallpapers/DuxPurple/"
+
+# SDDM greeter: staged in the user data dir; ./install-sddm.sh makes it active.
+rm -rf "$DATA/sddm/themes/DuxPurple"
+cp -r "$SRC/sddm/DuxPurple" "$DATA/sddm/themes/"
+
+# make sure Plasma re-reads the new theme packages
+command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
+
+if [[ $APPLY -eq 1 ]]; then
+    echo ":: Applying global theme"
+    if command -v lookandfeeltool >/dev/null; then
+        lookandfeeltool -a dev.dux.purple || true
+    fi
+    if command -v plasma-apply-wallpaperimage >/dev/null; then
+        plasma-apply-wallpaperimage "$DATA/wallpapers/DuxPurple/dux-purple.png" || true
+    fi
+    if command -v kwriteconfig6 >/dev/null; then
+        echo ":: Selecting the Konsole profile with light blur"
+        kwriteconfig6 --file konsolerc --group "Desktop Entry" \
+            --key DefaultProfile DuxPurple-Blur.profile
+    fi
+
+    # Smaller panel icon size keeps the dock icons close together.
+    if command -v kwriteconfig6 >/dev/null; then
+        echo ":: Setting panel icon size to 32 px (tighter dock icons)"
+        kwriteconfig6 --file kdeglobals --group Icons --key Panel 32
+    fi
+
+    # Panel height matched to the smaller icons.
+    PSHELLRC="$HOME/.config/plasmashellrc"
+    if [[ -f "$PSHELLRC" ]]; then
+        echo ":: Setting panel thickness to 46 px"
+        sed -i -E '/^\[PlasmaViews\]\[Panel [0-9]+\]\[Defaults\]$/,/^\[/{
+            s/^thickness=.*/thickness=46/
+        }' "$PSHELLRC"
+    fi
+
+    BASHRC="$HOME/.bashrc"
+    touch "$BASHRC"
+    if ! grep -qF 'dux-purple.bash' "$BASHRC"; then
+        echo ":: Adding the bash prompt to $BASHRC"
+        cat >> "$BASHRC" <<EOF
+# >>> dux-purple bash >>>
+source "$DATA/dux-purple/bash/dux-purple.bash"
+# <<< dux-purple bash <<<
+EOF
+    fi
+fi
+
+echo
+echo "Done. Dux Purple is available in:"
+echo "  System Settings → Appearance → Global Theme"
+echo "  System Settings → Colors        → Dux Purple"
+echo "  System Settings → Plasma Style  → Dux Purple"
+echo
+echo "Optional extras (not applied automatically):"
+echo "  • Panel: right-click panel → Enter Edit Mode → set 'Floating' + 'Adaptive' opacity"
+echo "  • Konsole blur: profile 'Dux Purple (Light Blur)' is the default; enable Desktop Effects → Blur once"
+echo "  • Blur:   System Settings → Desktop Effects → Blur"
+echo "  • Bash:   open a new terminal (or run 'source ~/.bashrc') for the new prompt"
+echo "  • SDDM:   run 'sudo ./install-sddm.sh' to use Dux Purple on the login screen"
+echo "            (required! picking the staged theme in System Settings alone"
+echo "            falls back to Breeze because SDDM only reads /usr/share/sddm/themes)"
