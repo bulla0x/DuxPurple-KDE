@@ -28,8 +28,18 @@ rm -f  "$DATA/konsole/DuxPurple.colors"          # Konsole 6 reads *.colorscheme
 cp -f  "$SRC"/konsole/*.colorscheme              "$DATA/konsole/"
 cp -f  "$SRC"/konsole/*.profile                  "$DATA/konsole/"
 
-install -d "$DATA/dux-purple/bash"
+install -d "$DATA/dux-purple/bash" "$DATA/dux-purple/fastfetch"
 cp -f "$SRC"/bash/* "$DATA/dux-purple/bash/"
+
+# fastfetch: staged here; the apply step copies it into $XDG_CONFIG_HOME/fastfetch
+# after backing up any config that is already there.
+cp -f "$SRC"/fastfetch/config.jsonc "$SRC"/fastfetch/*.py "$DATA/dux-purple/fastfetch/"
+# Optional user-local overrides (gitignored in the repo): API key and pinned city.
+for f in api-key.txt city.txt; do
+    if [[ -f "$SRC/fastfetch/$f" ]]; then
+        cp -f "$SRC/fastfetch/$f" "$DATA/dux-purple/fastfetch/$f"
+    fi
+done
 
 rm -rf "$DATA/plasma/desktoptheme/dux-purple" \
        "$DATA/plasma/look-and-feel/dev.dux.purple"
@@ -84,6 +94,24 @@ source "$DATA/dux-purple/bash/dux-purple.bash"
 # <<< dux-purple bash <<<
 EOF
     fi
+
+    FF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch"
+    install -d "$FF_DIR"
+    if [[ -f "$FF_DIR/config.jsonc" && ! -f "$FF_DIR/config.jsonc.dux-purple.bak" ]]; then
+        echo ":: Backing up existing fastfetch config to $FF_DIR/config.jsonc.dux-purple.bak"
+        cp -p "$FF_DIR/config.jsonc" "$FF_DIR/config.jsonc.dux-purple.bak"
+    fi
+    echo ":: Installing the Dux Purple fastfetch config into $FF_DIR"
+    cp -f "$DATA/dux-purple/fastfetch/"*.py \
+          "$DATA/dux-purple/fastfetch/config.jsonc" "$FF_DIR/"
+    for f in api-key.txt city.txt; do
+        if [[ -f "$DATA/dux-purple/fastfetch/$f" ]]; then
+            cp -f "$DATA/dux-purple/fastfetch/$f" "$FF_DIR/$f"
+        fi
+    done
+    if [[ -f "$FF_DIR/api-key.txt" ]]; then
+        chmod 600 "$FF_DIR/api-key.txt"
+    fi
 fi
 
 echo
@@ -97,6 +125,7 @@ echo "  • Panel: right-click panel → Enter Edit Mode → set 'Floating' + 'A
 echo "  • Konsole blur: profile 'Dux Purple (Light Blur)' is the default; enable Desktop Effects → Blur once"
 echo "  • Blur:   System Settings → Desktop Effects → Blur"
 echo "  • Bash:   open a new terminal (or run 'source ~/.bashrc') for the new prompt"
+echo "  • Fastfetch: run 'fastfetch' (any previous config.jsonc is kept as config.jsonc.dux-purple.bak)"
 echo "  • SDDM:   run 'sudo ./install-sddm.sh' to use Dux Purple on the login screen"
 echo "            (required! picking the staged theme in System Settings alone"
 echo "            falls back to Breeze because SDDM only reads /usr/share/sddm/themes)"

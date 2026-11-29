@@ -5,6 +5,24 @@ set -euo pipefail
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 
 echo ":: Removing Dux Purple"
+
+# Only touch fastfetch files that still carry our header; restore the old config.
+# Do this before $DATA/dux-purple is deleted, so the staged copies can be compared.
+FF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch"
+if grep -qF 'Dux Purple — fastfetch' "$FF_DIR/config.jsonc" 2>/dev/null; then
+    echo ":: Removing Dux Purple fastfetch config"
+    rm -f "$FF_DIR/config.jsonc" "$FF_DIR/osage.py" "$FF_DIR/openweather.py"
+    for f in api-key.txt city.txt; do
+        if [[ -f "$FF_DIR/$f" ]] && cmp -s "$FF_DIR/$f" "$DATA/dux-purple/fastfetch/$f"; then
+            rm -f "$FF_DIR/$f"
+        fi
+    done
+    if [[ -f "$FF_DIR/config.jsonc.dux-purple.bak" ]]; then
+        mv "$FF_DIR/config.jsonc.dux-purple.bak" "$FF_DIR/config.jsonc"
+        echo ":: Restored your previous fastfetch config"
+    fi
+fi
+
 rm -rf "$DATA/plasma/desktoptheme/dux-purple" \
        "$DATA/plasma/look-and-feel/dev.dux.purple" \
        "$DATA/wallpapers/DuxPurple" \

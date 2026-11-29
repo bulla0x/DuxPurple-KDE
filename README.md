@@ -41,6 +41,7 @@ colors) is derived from those roles so the whole desktop stays on-palette.
 | **Window decoration** | Breeze (Tiny borders) — follows the scheme, so the titlebar is the same `#1A181E` |
 | **Icons** | `Colloid-Grey-Catppuccin-Dark` — plain Colloid with Catppuccin grey folders and a custom full-size Catppuccin-grey app-grid launcher (see [icons/README.md](icons/README.md)) |
 | **Bash prompt** | `Dux Purple` — two-line Catppuccin prompt with git status, Mocha `ls` colours and man-page colours |
+| **Fastfetch** | `Dux Purple` — gradient D monogram, sectioned system/hardware/extras cards, palette swatches; installed to `~/.config/fastfetch` |
 | **Cursor** | Breeze cursors |
 
 ## Install
@@ -110,6 +111,31 @@ A two-line Catppuccin-Mocha prompt is installed to
 
 Open a new terminal, or run `source ~/.bashrc`, to activate it.
 
+## Fastfetch
+
+[`fastfetch/config.jsonc`](fastfetch/config.jsonc) is the same palette as the
+desktop: gradient D monogram, `◆ SYSTEM / HARDWARE / EXTRAS` sections, bar
+modules and a palette row. `./install.sh` backs up an existing `config.jsonc`
+to `config.jsonc.dux-purple.bak`, then installs the config and two helper
+scripts into `${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch`. Use `--no-apply`
+to stage the files without replacing your active config.
+
+![Fastfetch preview](fastfetch/preview.png)
+
+*Fastfetch with the Dux Purple palette — gradient monogram, sectioned cards and
+palette row.*
+
+The weather row needs an [OpenWeather API key](https://openweathermap.org/api).
+Keep it out of git by replacing the placeholder text in
+`fastfetch/api-key.txt` before installing (gitignored, copied to the config
+dir with mode `600`), or export `OPENWEATHER_API_KEY` yourself. Do the same in
+`fastfetch/city.txt` to pin the location as a city name or `Name:lat,lon`;
+with no city the script geolocates your public IP. Placeholders are treated as
+unset. `FASTFETCH_SHOW_CITY=1` adds the city label to the output. The `OS AGE`
+row uses root birth time, falling back to the oldest `pacman` transaction.
+
+See [fastfetch/README.md](fastfetch/README.md) for module/palette details.
+
 ## Recommended extras (one-time)
 
 The installer sets the panel icon size to **32 px** and panel thickness to
@@ -126,6 +152,8 @@ choices are intentionally *not* forced:
 4. **Accent colour** — *System Settings → Colors → Options → Accent colour*:
    pick **Custom → `#D0BCFF`** if you want the lavender accent on window
    buttons and focus rings (Plasma already derives it from the scheme on 6.8).
+5. **Fastfetch** — put your OpenWeather key in `fastfetch/api-key.txt` (or
+   export it) and run `./install.sh` to replace your active config.
 
 ## Uninstall
 
@@ -133,7 +161,9 @@ choices are intentionally *not* forced:
 ./uninstall.sh
 ```
 
-Then re-apply `Breeze Dark` from *System Settings → Global Theme*.
+Then re-apply `Breeze Dark` from *System Settings → Global Theme*. The
+uninstaller also restores your previous `fastfetch/config.jsonc` from its
+`.dux-purple.bak` copy (if one was made).
 
 ## Customising
 
@@ -143,7 +173,9 @@ splash, Konsole scheme, SDDM theme and wallpaper source are all regenerated
 consistently. The SDDM background is re-rendered at 1920×1080 so the greeter
 stays light. The greeter preview at `sddm/DuxPurple/preview.png` is rendered
 from the current QML; the image at the top of this README is the Plasma
-global-theme preview.
+global-theme preview. The bash prompt and the static fastfetch config live in
+their own folders (`bash/`, `fastfetch/`) and are copied verbatim by the
+installer; change the hex values there if you change `P`.
 
 Useful knobs in `build.py`:
 

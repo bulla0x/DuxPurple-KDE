@@ -1,0 +1,223 @@
+// Dux Purple — fastfetch tuned to the desktop
+// Install with ./install.sh (see fastfetch/README.md).
+// Palette from DuxPurple.colors / DuxPurple-Blur.colorscheme + dux-purple.png
+// accent #D0BCFF · light #EADDFF · dim #665790 · text #E6E0E9 · muted #948F99
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+
+    // Gradient monogram; tones sampled from the wallpaper / Material You ramp
+    "logo": {
+        "type": "data",
+        "source": "$1 ████████████████████▄▄▄▄ \n$1 ████████████████████▄▄▄▄ \n$2██████████████████████████\n$2██████████████████████████\n$3██████████          ▀▀████\n$3██████████          ▀▀████\n$4██████████            ████\n$4██████████            ████\n$5██████████          ▄▄████\n$5██████████          ▄▄████\n$6██████████████████████████\n$6██████████████████████████\n$7 ████████████████████▀▀▀▀ \n$7 ████████████████████▀▀▀▀ ",
+        "color": {
+            "1": "#eaddff", // lightest lavender
+            "2": "#d0bcff", // primary purple
+            "3": "#c6b2f5",
+            "4": "#b39ddb",
+            "5": "#9e87d0",
+            "6": "#7e67b8",
+            "7": "#665790"  // wallpaper midtone
+        },
+        "padding": {
+            "top": 7,
+            "left": 3,
+            "right": 7
+        },
+        "position": "left"
+    },
+
+    "general": {
+        "detectVersion": true,
+        "processingTimeout": 8000
+    },
+
+    "display": {
+        "separator": " → ",
+        "brightColor": false,
+        "color": {
+            "keys": "#948f99",      // KDE inactive text
+            "title": "#eaddff",
+            "output": "#e6e0e9",    // Konsole foreground
+            "separator": "#665790"
+        },
+        // Keys are padded to 10 chars in modules so → separators align;
+        // key.width jumps the cursor after the separator, so values get their own column.
+        "key": {
+            "width": 14,
+            "type": "string"
+        },
+        "bar": {
+            "char": {
+                "elapsed": "━",
+                "total": "─"
+            },
+            "border": {
+                "left": "╺",
+                "leftElapsed": "╺",
+                "right": "╸",
+                "rightElapsed": "╸"
+            },
+            "color": {
+                "elapsed": "#d0bcff",
+                "total": "#4a4458",
+                "border": "#665790"
+            },
+            "width": 18
+        }
+    },
+
+    "modules": [
+        {
+            "type": "title",
+            "format": "{#1;38;2;208;188;255}▌{#1;38;2;234;221;255}{user-name}{##d0bcff}@{##cac4d0}{host-name}{#}"
+        },
+        {
+            "type": "custom",
+            "format": "{##4a4458}────────────────────────{##d0bcff}◆{##4a4458}────────────────────────{#}"
+        },
+
+        {
+            "type": "custom",
+            "format": "{##d0bcff}◆ SYSTEM{##665790} ──────────────────────────────────────{#}"
+        },
+        {
+            "type": "os",
+            "key": "OS        ",
+            "format": "{pretty-name} {arch}",
+            "outputColor": "#eaddff"
+        },
+        {
+            "type": "kernel",
+            "key": "KERNEL    ",
+            "format": "{release}"
+        },
+        {
+            "type": "uptime",
+            "key": "UPTIME    ",
+            "format": "{formatted}"
+        },
+        {
+            "type": "command",
+            "key": "OS AGE    ",
+            // Time since install via osage.py (root birth time / pacman.log)
+            "text": "python3 ${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/osage.py",
+            "useOutput": "stdout"
+        },
+        {
+            "type": "de",
+            "key": "DESKTOP   "
+        },
+        {
+            "type": "wm",
+            "key": "WM        ",
+            "format": "{pretty-name} ({protocol-name})"
+        },
+        {
+            "type": "terminal",
+            "key": "TERMINAL  ",
+            "format": "{pretty-name}"
+        },
+        {
+            "type": "shell",
+            "key": "SHELL     ",
+            "format": "{pretty-name}"
+        },
+        {
+            "type": "theme",
+            "key": "THEME     ",
+            "format": "{theme1}",
+            "outputColor": "#d0bcff"
+        },
+        {
+            "type": "display",
+            "key": "DISPLAY   ",
+            "format": "{width}x{height} @ {refresh-rate}Hz"
+        },
+
+        {
+            "type": "custom",
+            "format": "{##4a4458}────────────────────────{##d0bcff}◆{##4a4458}────────────────────────{#}"
+        },
+
+        {
+            "type": "custom",
+            "format": "{##d0bcff}◆ HARDWARE{##665790} ─────────────────────────────────────{#}"
+        },
+        {
+            "type": "cpu",
+            "key": "CPU       ",
+            "format": "{name}"
+        },
+        {
+            "type": "gpu",
+            "key": "GPU       ",
+            "format": "{name}"
+        },
+        {
+            "type": "memory",
+            "key": "MEMORY    ",
+            "format": "{used} / {total}  {percentage-bar}",
+            "percent": {
+                "type": 10
+            }
+        },
+        {
+            // No dedicated zram module in fastfetch; swap reads /dev/zram0 (zstd, ram * 2)
+            "type": "swap",
+            "key": "ZRAM      ",
+            "format": "{used} / {total}  {percentage-bar}",
+            "percent": {
+                "type": 10
+            }
+        },
+        {
+            "type": "disk",
+            "key": "DISK      ",
+            "format": "{size-used} / {size-total}  {size-percentage-bar}",
+            "percent": {
+                "type": 10
+            },
+            "folders": ["/"]
+        },
+
+        {
+            "type": "custom",
+            "format": "{##4a4458}────────────────────────{##d0bcff}◆{##4a4458}────────────────────────{#}"
+        },
+
+        {
+            "type": "custom",
+            "format": "{##d0bcff}◆ EXTRAS{##665790} ───────────────────────────────────────{#}"
+        },
+        {
+            "type": "packages",
+            "key": "PACKAGES  ",
+            "format": "{pacman} pacman · {flatpak-all} flatpak"
+        },
+        {
+            "type": "wallpaper",
+            "key": "WALLPAPER ",
+            "format": "{file-name}"
+        },
+        {
+            "type": "command",
+            "key": "WEATHER   ",
+            // OpenWeather via openweather.py. Put the key in fastfetch/api-key.txt
+            // (gitignored, copied by install.sh) or export OPENWEATHER_API_KEY.
+            // Pin a city in fastfetch/city.txt, pass "Name:lat,lon", or leave it
+            // empty to geolocate by public IP. FASTFETCH_SHOW_CITY=1 shows the label.
+            "text": "python3 ${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/openweather.py",
+            "useOutput": "stdout"
+        },
+        {
+            "type": "datetime",
+            "key": "LOCAL TIME",
+            "format": "{weekday-short} {day-pretty} {month-name-short} {year}  {hour-pretty}:{minute-pretty}"
+        },
+        {
+            "type": "colors",
+            "key": "PALETTE   ",
+            "symbol": "circle"
+        }
+    ]
+}
