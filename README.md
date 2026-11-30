@@ -46,47 +46,57 @@ colors) is derived from those roles so the whole desktop stays on-palette.
 
 ## Install
 
+One script does everything — `dux-purple.sh`:
+
 ```bash
 cd ~/DuxPurple-KDE
-./install.sh
+./dux-purple.sh setup            # build + user install + system SDDM + select
 ```
 
-The script copies everything into `~/.local/share`, applies the global theme and
-sets the wallpaper. To only install without applying:
+`setup` regenerates assets, stages the theme in `~/.local/share`, then installs
+the SDDM greeter system-wide (asks for root). Run just parts of it:
 
 ```bash
-./install.sh --no-apply
+./dux-purple.sh build            # regenerate assets only
+./dux-purple.sh install          # user-local Plasma theme, no root
+./dux-purple.sh install --no-apply
+./dux-purple.sh sddm             # system-wide SDDM greeter, needs root
+./dux-purple.sh blur off         # crisp greeter wallpaper
+./dux-purple.sh uninstall        # remove it again
 ```
 
-Add `--no-icons` to skip the (comparatively slow) icon-finishing pass on
-reinstalls. Then pick the theme manually in **System Settings → Appearance →
-Global Theme**.
+`install` copies everything into `~/.local/share`, applies the global theme and
+sets the wallpaper; `--no-apply` only stages the files. `--no-icons` skips the
+(comparatively slow) icon-finishing pass on reinstalls. Then pick the theme in
+**System Settings → Appearance → Global Theme**. `setup` accepts `--no-icons`,
+`--no-apply`, `--blur` / `--no-blur`. The old `install.sh`, `install-sddm.sh`,
+`sddm-blur.sh` and `uninstall.sh` remain as thin wrappers around it.
 
 ## SDDM login screen
 
-The matching greeter lives in [`sddm/DuxPurple`](sddm/DuxPurple). `install.sh`
-stages it in `~/.local/share/sddm/themes` (useful for testing), but SDDM only
-reads `/usr/share/sddm/themes`. **Selecting the staged theme in System Settings
-before doing the system-wide install will silently fall back to Breeze**, so
-make it the active login screen with:
+The matching greeter lives in [`sddm/DuxPurple`](sddm/DuxPurple).
+`dux-purple.sh install` stages it in `~/.local/share/sddm/themes` (useful for
+testing), but SDDM only reads `/usr/share/sddm/themes`. **Selecting the staged
+theme in System Settings before doing the system-wide install will silently fall
+back to Breeze**, so make it the active login screen with:
 
 ```bash
-./install.sh                 # install the theme files locally (if not done yet)
-sudo ./install-sddm.sh       # system-wide install + select it
+./dux-purple.sh install       # install the theme files locally (if not done yet)
+sudo ./dux-purple.sh sddm     # system-wide install + select it
 ```
 
-`install-sddm.sh` copies the theme to `/usr/share/sddm/themes/DuxPurple` and
-writes `/etc/sddm.conf.d/10-dux-purple.conf` with `[Theme] Current=DuxPurple`.
-Use `--no-apply` to install without switching the active theme. Preview it
-without logging out:
+`sddm` copies the theme to `/usr/share/sddm/themes/DuxPurple` and writes
+`/etc/sddm.conf.d/10-dux-purple.conf` with `[Theme] Current=DuxPurple`. Use
+`--no-apply` to install without switching the active theme. Preview it without
+logging out:
 
 ```bash
 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/DuxPurple
 # (use plain `sddm-greeter` instead if your distro builds SDDM with Qt5)
 ```
 
-Remove it with `sudo ./uninstall.sh` (the uninstaller only deletes its own
-drop-in and theme directory).
+Remove it with `sudo ./dux-purple.sh uninstall` (it only deletes its own drop-in
+and theme directory).
 
 > **Wayland note:** SDDM is the *login* screen. On Plasma Wayland the *lock*
 > screen is drawn by kscreenlocker, not SDDM — it follows the global theme's
@@ -101,20 +111,21 @@ a plain username field — the old avatar picker and logo were removed.
 
 The background is blurred at runtime by default. `blurBackground=false` keeps
 the crisp image, and `backgroundBlur=14` sets the blur radius in reference
-pixels. Both installers accept `--blur` / `--no-blur` when copying the theme:
+pixels. `setup`, `install` and `sddm` accept `--blur` / `--no-blur` when
+copying the theme:
 
 ```bash
-./install.sh --no-blur                 # staged copy, crisp wallpaper
-sudo ./install-sddm.sh --blur          # system-wide copy, blurred wallpaper
+./dux-purple.sh install --no-blur      # staged copy, crisp wallpaper
+sudo ./dux-purple.sh sddm --blur       # system-wide copy, blurred wallpaper
 ```
 
-To switch an already-installed theme without reinstalling, use the toggle
-script (it updates the staged and/or system-wide `theme.conf`):
+To switch an already-installed theme without reinstalling, use `blur` (it
+updates the staged and/or system-wide `theme.conf`):
 
 ```bash
-./sddm-blur.sh off      # crisp
-./sddm-blur.sh on       # blurred
-./sddm-blur.sh status   # show current values
+./dux-purple.sh blur off      # crisp
+./dux-purple.sh blur on       # blurred
+./dux-purple.sh blur status   # show current values
 ```
 
 Restart SDDM or reboot for the change to appear.
