@@ -365,17 +365,6 @@ Item {
             border.color: cOutlineVariant
             border.width: 1
         }
-        Rectangle {
-            anchors.top: parent.top
-            anchors.topMargin: px(2)
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: parent.width - px(80)
-            height: px(3)
-            radius: px(2)
-            color: cPrimary
-            opacity: 0.6
-        }
-
         SequentialAnimation {
             id: rejectAnimation
             NumberAnimation { target: cardShake; property: "x"; from: 0; to: px(-7); duration: 55 }
