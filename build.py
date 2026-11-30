@@ -1660,7 +1660,7 @@ def main():
     for d, op in variants.items():
         prefix = base if d == "widgets" else f"{base}/{d}"
         write(f"{prefix}/widgets/panel-background.svg",
-              frame_svg(96, 96, 14, op, highlight=0.22, highlight_height=3))
+              frame_svg(96, 96, 14, op, highlight=0.0))
         write(f"{prefix}/widgets/tooltip.svg",
               frame_svg(96, 96, 12, min(op + 0.04, 1.0), highlight=0.06))
         write(f"{prefix}/widgets/background.svg",

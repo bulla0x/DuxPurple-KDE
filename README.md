@@ -33,7 +33,7 @@ colors) is derived from those roles so the whole desktop stays on-palette.
 | --------- | ------- |
 | **Global theme** | `Dux Purple` — applies colours, Plasma style, icons, cursor, decoration and splash in one click |
 | **Colour scheme** | `Dux Purple` — full KDE scheme (Window, View, Button, Header, Selection, Tooltip, Complementary, WM) |
-| **Plasma style** | `Dux Purple` — nine-slice rounded surfaces (14 px panel, 16 px popups, 12 px tooltips), translucent with adaptive transparency, subtle top highlight |
+| **Plasma style** | `Dux Purple` — nine-slice rounded surfaces (14 px panel, 16 px popups, 12 px tooltips), translucent with adaptive transparency |
 | **Splash screen** | `Dux Purple` — dark Material glow, gradient "D" monogram, purple spinner |
 | **SDDM theme** | `DuxPurple` — matching greeter with aurora wallpaper, centered bold clock, rounded password card with a plain username field, session/power controls |
 | **Wallpaper** | 3840×2160 procedural aurora (JPEG, ~3.5 MB total), generated from the same palette |
@@ -218,7 +218,7 @@ are copied verbatim by the installer; change the hex values there if you change
 Useful knobs in `build.py`:
 
 - `frame_svg(..., r, opacity, highlight_height)` — corner radius, translucency
-  and top-highlight thickness of panel, popups and tooltips (per variant:
+  and top-highlight thickness of popups and tooltips (per variant:
   `widgets`, `translucent`, `opaque`, `solid`).
 - `wallpaper_svg()` — wallpaper composition.
 - `color_scheme()` — KDE colour role mapping.
