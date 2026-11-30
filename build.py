@@ -729,6 +729,9 @@ def sddm_theme_conf():
         showPower=true
         cardOpacity=0.92
         timeFormat=hh:mm
+        # Wallpaper blur: false keeps the crisp image; blur radius is in reference px.
+        blurBackground=true
+        backgroundBlur=14
 
         surface={P['surface']}
         surfaceLow={P['surface_low']}
@@ -865,6 +868,9 @@ SDDM_QML_TEMPLATE = textwrap.dedent("""\
         readonly property bool showAvatars: config.showAvatars !== "false"
         readonly property bool showPower:   config.showPower   !== "false"
         readonly property real cardOpacity: config.cardOpacity ? Number(config.cardOpacity) : 0.92
+        // Wallpaper blur is runtime-toggled; false keeps the crisp image.
+        readonly property bool blurBackground: config.blurBackground !== "false"
+        readonly property real blurRadius: config.backgroundBlur ? Number(config.backgroundBlur) : 14
 
         // 1600x900 reference canvas; keep the composition intact on any screen.
         readonly property real uiScale: Math.max(0.72, Math.min(width / 1600, height / 900, 1.35))
@@ -982,11 +988,56 @@ SDDM_QML_TEMPLATE = textwrap.dedent("""\
 
         // ---- wallpaper + scrim --------------------------------------------
         Image {
+            id: wallpaperImage
             anchors.fill: parent
             source: config.background ? config.background : "background.png"
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             cache: true
+            onStatusChanged: {
+                if (status === Image.Ready && wallpaperTexture) wallpaperTexture.scheduleUpdate()
+            }
+        }
+
+        // Optional runtime blur: one static pass over the wallpaper texture.
+        ShaderEffectSource {
+            id: wallpaperTexture
+            sourceItem: wallpaperImage
+            live: false  // the wallpaper never changes after it loads
+            visible: false
+        }
+        ShaderEffect {
+            visible: blurBackground
+            anchors.fill: parent
+            property var source: wallpaperTexture
+            property real stepX: px(blurRadius) / Math.max(root.width, 1)
+            property real stepY: px(blurRadius) / Math.max(root.height, 1)
+            fragmentShader: "
+                varying vec2 qt_TexCoord0;
+                uniform sampler2D source;
+                uniform float stepX;
+                uniform float stepY;
+                uniform float qt_Opacity;
+                void main() {
+                    vec2 p = qt_TexCoord0;
+                    vec2 sx = vec2(stepX, 0.0);
+                    vec2 sy = vec2(0.0, stepY);
+                    vec4 c = texture2D(source, p) * 0.20;
+                    c += texture2D(source, p + sx) * 0.10;
+                    c += texture2D(source, p - sx) * 0.10;
+                    c += texture2D(source, p + sy) * 0.10;
+                    c += texture2D(source, p - sy) * 0.10;
+                    c += texture2D(source, p + sx + sy) * 0.075;
+                    c += texture2D(source, p - sx + sy) * 0.075;
+                    c += texture2D(source, p + sx - sy) * 0.075;
+                    c += texture2D(source, p - sx - sy) * 0.075;
+                    c += texture2D(source, p + sx * 2.0) * 0.025;
+                    c += texture2D(source, p - sx * 2.0) * 0.025;
+                    c += texture2D(source, p + sy * 2.0) * 0.025;
+                    c += texture2D(source, p - sy * 2.0) * 0.025;
+                    gl_FragColor = c * qt_Opacity;
+                }
+            "
         }
 
         Rectangle {

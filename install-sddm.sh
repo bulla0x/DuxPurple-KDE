@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Dux Purple — install the matching SDDM greeter theme system-wide.
-# Usage: ./install-sddm.sh [--no-apply]
+# Usage: ./install-sddm.sh [--no-apply] [--blur|--no-blur]
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -8,7 +8,15 @@ THEME=DuxPurple
 THEME_ROOT="${SDDM_THEME_ROOT:-/usr/share/sddm/themes}"
 CONF_DIR="${SDDM_CONF_DIR:-/etc/sddm.conf.d}"
 APPLY=1
-[[ "${1:-}" == "--no-apply" ]] && APPLY=0
+BLUR=""
+for arg in "$@"; do
+    case "$arg" in
+        --no-apply) APPLY=0 ;;
+        --blur) BLUR=on ;;
+        --no-blur) BLUR=off ;;
+        *) echo "Unknown option: $arg" >&2; exit 2 ;;
+    esac
+done
 
 if [[ $EUID -ne 0 ]]; then
     if ! command -v sudo >/dev/null; then
@@ -23,6 +31,9 @@ echo ":: Installing SDDM theme $THEME into $THEME_ROOT"
 install -d "$THEME_ROOT/$THEME" "$CONF_DIR"
 rm -rf "$THEME_ROOT/$THEME"
 cp -r "$SRC/sddm/$THEME/." "$THEME_ROOT/$THEME/"
+if [[ -n "$BLUR" && -x "$SRC/sddm-blur.sh" ]]; then
+    "$SRC/sddm-blur.sh" "$BLUR"
+fi
 
 if [[ $APPLY -eq 1 ]]; then
     echo ":: Selecting $THEME as the login screen theme"

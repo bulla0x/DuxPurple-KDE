@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 # Dux Purple — installer for KDE Plasma 6
-# Usage: ./install.sh [--no-apply] [--no-icons]
+# Usage: ./install.sh [--no-apply] [--no-icons] [--blur|--no-blur]
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 APPLY=1
 SKIP_ICONS=0
+BLUR=""
 for arg in "$@"; do
     case "$arg" in
         --no-apply) APPLY=0 ;;
         --no-icons) SKIP_ICONS=1 ;;  # useful for quick reinstalls
+        --blur) BLUR=on ;;
+        --no-blur) BLUR=off ;;
         *) echo "Unknown option: $arg" >&2; exit 2 ;;
     esac
 done
@@ -63,6 +66,9 @@ cp -f "$SRC"/wallpapers/*.png "$DATA/wallpapers/DuxPurple/" 2>/dev/null || true
 # SDDM greeter: staged in the user data dir; ./install-sddm.sh makes it active.
 rm -rf "$DATA/sddm/themes/DuxPurple"
 cp -r "$SRC/sddm/DuxPurple" "$DATA/sddm/themes/"
+if [[ -n "$BLUR" && -x "$SRC/sddm-blur.sh" ]]; then
+    "$SRC/sddm-blur.sh" "$BLUR"
+fi
 
 # make sure Plasma re-reads the new theme packages
 command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 --noincremental >/dev/null 2>&1 || true

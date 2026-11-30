@@ -97,6 +97,28 @@ Colours, background, clock format, power buttons and card translucency are
 editable in `sddm/DuxPurple/theme.conf` without touching QML. The greeter uses
 a plain username field — the old avatar picker and logo were removed.
 
+### Wallpaper blur
+
+The background is blurred at runtime by default. `blurBackground=false` keeps
+the crisp image, and `backgroundBlur=14` sets the blur radius in reference
+pixels. Both installers accept `--blur` / `--no-blur` when copying the theme:
+
+```bash
+./install.sh --no-blur                 # staged copy, crisp wallpaper
+sudo ./install-sddm.sh --blur          # system-wide copy, blurred wallpaper
+```
+
+To switch an already-installed theme without reinstalling, use the toggle
+script (it updates the staged and/or system-wide `theme.conf`):
+
+```bash
+./sddm-blur.sh off      # crisp
+./sddm-blur.sh on       # blurred
+./sddm-blur.sh status   # show current values
+```
+
+Restart SDDM or reboot for the change to appear.
+
 ## Bash prompt
 
 A two-line Catppuccin-Mocha prompt is installed to
