@@ -3,8 +3,9 @@
 Dux Purple — a Material You (Material Design 3) global theme for KDE Plasma 6.8
 Palette derived from Dux Shell's stock "Purple" dark theme.
 
-Generates every text asset (color schemes, Plasma style SVGs, splash, wallpaper
-source) into the source tree. Run install.sh afterwards.
+Generates every asset (color schemes, Plasma style SVGs, splash, SDDM greeter,
+wallpaper sources and their JPEG rasters) into the source tree. Run install.sh
+afterwards.
 """
 import os
 import textwrap
@@ -53,8 +54,13 @@ def rgb(hexstr):
 
 
 def write(relpath, content):
+    """Write only when the generated file actually changed."""
     path = os.path.join(ROOT, relpath)
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    if os.path.isfile(path):
+        with open(path, "r", encoding="utf-8") as f:
+            if f.read() == content:
+                return
     with open(path, "w", encoding="utf-8") as f:
         f.write(content)
     print("  wrote", relpath)
@@ -181,11 +187,11 @@ def color_scheme():
 # ----------------------------------------------------------------------------
 # Plasma style SVG (nine-slice rounded surface)
 # ----------------------------------------------------------------------------
-def frame_svg(w, h, r, opacity, highlight=0.0, shadow=False):
+def frame_svg(w, h, r, opacity, highlight=0.0, highlight_height=1, shadow=False):
     fill = f"opacity:{opacity};fill:currentColor"
     top_extra = ""
     if highlight:
-        top_extra = (f'<rect x="0" y="0" width="1" height="1" '
+        top_extra = (f'<rect x="0" y="0" width="1" height="{highlight_height}" '
                      f'style="opacity:{highlight};fill:currentColor" class="ColorScheme-Text"/>')
     return textwrap.dedent(f"""\
         <?xml version="1.0" encoding="UTF-8"?>
@@ -1144,12 +1150,13 @@ SDDM_QML_TEMPLATE = textwrap.dedent("""\
             }
             Rectangle {
                 anchors.top: parent.top
-                anchors.topMargin: 1
+                anchors.topMargin: px(2)
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: parent.width - px(80)
-                height: 1
+                height: px(3)
+                radius: px(2)
                 color: cPrimary
-                opacity: 0.45
+                opacity: 0.6
             }
 
             SequentialAnimation {
@@ -1613,7 +1620,7 @@ def main():
     for d, op in variants.items():
         prefix = base if d == "widgets" else f"{base}/{d}"
         write(f"{prefix}/widgets/panel-background.svg",
-              frame_svg(96, 96, 14, op, highlight=0.09))
+              frame_svg(96, 96, 14, op, highlight=0.22, highlight_height=3))
         write(f"{prefix}/widgets/tooltip.svg",
               frame_svg(96, 96, 12, min(op + 0.04, 1.0), highlight=0.06))
         write(f"{prefix}/widgets/background.svg",
@@ -1658,50 +1665,91 @@ def main():
 
 
 def render_assets():
-    """Rasterise the SVG sources if the tooling is available."""
+    """Rasterise SVG sources; keep wallpapers JPEG so the film grain stays cheap."""
     import glob
     import shutil
     import subprocess
+    import tempfile
+
+    tmpdir = tempfile.gettempdir()
+
+    def fresh(src, dst):
+        return os.path.isfile(dst) and os.path.getmtime(dst) >= os.path.getmtime(src)
+
+    def render_svg(src, dst, width, height):
+        subprocess.run([rsvg, "-w", str(width), "-h", str(height), src, "-o", dst], check=True)
 
     rsvg = shutil.which("rsvg-convert")
     if not rsvg:
-        print("  ! rsvg-convert not found — skipping PNG rendering")
+        print("  ! rsvg-convert not found — skipping raster rendering")
         # The greeter still works with the pre-rendered desktop wallpaper.
-        fallback = os.path.join(ROOT, "wallpapers", "dux-purple.png")
+        fallback = os.path.join(ROOT, "wallpapers", "dux-purple.jpg")
+        if not os.path.isfile(fallback):
+            fallback = os.path.join(ROOT, "wallpapers", "dux-purple.png")
         target = os.path.join(ROOT, "sddm", "DuxPurple", "background.png")
         if os.path.isfile(fallback) and not os.path.isfile(target):
             shutil.copyfile(fallback, target)
-            print("  copied wallpapers/dux-purple.png as the greeter background")
+            print("  copied " + os.path.basename(fallback) + " as the greeter background")
         return
+
+    ffmpeg = shutil.which("ffmpeg")
+    vips = shutil.which("vips")
+    magick = shutil.which("magick") or shutil.which("convert")
+    rendered = []
+
+    for index, svg in enumerate(sorted(glob.glob(os.path.join(ROOT, "wallpapers", "*.svg")))):
+        stem = svg[:-4]
+        jpg, png = stem + ".jpg", stem + ".png"
+        out, stale = (jpg, png) if (ffmpeg or vips) else (png, jpg)
+        if fresh(svg, out):
+            if os.path.isfile(stale):
+                os.unlink(stale)
+            rendered.append(os.path.basename(out) + " (kept)")
+            continue
+
+        work = os.path.join(tmpdir, f"dux-wallpaper-{index}.png")
+        render_svg(svg, work, 3840, 2160)
+        if magick:
+            noisy = work + ".noisy.png"
+            subprocess.run([magick, work, "-attenuate", "0.3", "+noise", "Gaussian",
+                            "-blur", "0x0.4", noisy], check=True)
+            os.replace(noisy, work)
+
+        if out == jpg:
+            if ffmpeg:
+                subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", work,
+                                "-q:v", "2", "-pix_fmt", "yuv420p", jpg], check=True)
+            else:
+                subprocess.run([vips, "jpegsave", work, jpg, "--Q", "90",
+                                "--optimize-coding", "--subsample-mode", "on"],
+                               check=True, stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL)
+            os.unlink(work)
+        else:
+            shutil.move(work, png)
+
+        if os.path.isfile(stale):
+            os.unlink(stale)
+        rendered.append(os.path.basename(out))
 
     glow_svg = os.path.join(ROOT, "plasma/look-and-feel/dev.dux.purple/contents/splash/images/glow.svg")
     glow_png = glow_svg[:-4] + ".png"
-    magick = shutil.which("magick") or shutil.which("convert")
+    if not fresh(glow_svg, glow_png):
+        render_svg(glow_svg, glow_png, 1920, 1080)
 
-    rendered = []
-    for index, svg in enumerate(sorted(glob.glob(os.path.join(ROOT, "wallpapers", "*.svg")))):
-        png = svg[:-4] + ".png"
-        tmp = f"/tmp/dux-wallpaper-{index}-3840.png"
-        subprocess.run([rsvg, "-w", "3840", "-h", "2160", svg, "-o", tmp], check=True)
-        if magick:
-            subprocess.run([magick, tmp, "-attenuate", "0.3", "+noise", "Gaussian",
-                            "-blur", "0x0.4", png], check=True)
-            os.unlink(tmp)
-        else:
-            shutil.move(tmp, png)
-        rendered.append(os.path.basename(png))
-
-    subprocess.run([rsvg, "-w", "1920", "-h", "1080", glow_svg, "-o", glow_png], check=True)
-
-    # Greeter background: same aurora, lighter than the 12 MB desktop PNG.
+    # Greeter background: same aurora at a lighter resolution than the desktop wallpaper.
     sddm_dir = os.path.join(ROOT, "sddm", "DuxPurple")
     wallpaper_src = os.path.join(ROOT, "wallpapers", "dux-purple.svg")
     sddm_bg = os.path.join(sddm_dir, "background.png")
-    subprocess.run([rsvg, "-w", "1920", "-h", "1080", wallpaper_src, "-o", sddm_bg], check=True)
+    if not fresh(wallpaper_src, sddm_bg):
+        render_svg(wallpaper_src, sddm_bg, 1920, 1080)
     halo_svg = os.path.join(sddm_dir, "halo.svg")
-    subprocess.run([rsvg, "-w", "900", "-h", "700", halo_svg,
-                    "-o", os.path.join(sddm_dir, "halo.png")], check=True)
-    print("  rendered " + ", ".join(rendered) + " + splash/images/glow.png + sddm/background.png + halo.png")
+    halo_png = os.path.join(sddm_dir, "halo.png")
+    if not fresh(halo_svg, halo_png):
+        render_svg(halo_svg, halo_png, 900, 700)
+
+    print("  assets: " + ", ".join(rendered)
+          + " + splash/images/glow.png + sddm/background.png + halo.png")
 
 
 if __name__ == "__main__":

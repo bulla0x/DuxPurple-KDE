@@ -32,6 +32,24 @@ rm -rf "$DATA/plasma/desktoptheme/dux-purple" \
 find "$DATA/icons" -maxdepth 5 -type l \
      \( -lname '*start-here-sparkle.svg' -o -lname '*start-here-grid.svg' \) \
      -delete 2>/dev/null || true
+# Undo the plain-folder overrides only; Colloid's own symlinks that happen to
+# point at folder.svg (gnome-folder, stock_folder, ...) are left untouched.
+while IFS= read -r -d '' f; do
+    name="$(basename "$f" .svg)"
+    name="${name%-symbolic}"
+    case "$name" in
+        desktop|user-desktop|folder-desktop \
+        |folder-documents|folders-documents \
+        |folder-download|folder-downloads|folder_download|folder_downloads \
+        |folders-downloads \
+        |folder-music|folder-sound|folders-music \
+        |folder-pictures|folder-image|folder-images \
+        |folder-public|folder-publicshare \
+        |folder-templates \
+        |folder-videos|folder-video) rm -f "$f" ;;
+    esac
+done < <(find "$DATA/icons" -type l \
+              \( -lname 'folder.svg' -o -lname 'folder-symbolic.svg' \) -print0 2>/dev/null || true)
 rm -f  "$DATA/color-schemes/DuxPurple.colors" \
        "$DATA/konsole/DuxPurple.colors" \
        "$DATA/konsole/DuxPurple.colorscheme" \

@@ -22,6 +22,16 @@ Colloid-Grey-Catppuccin-Dark      ← used by the global theme
 Colloid-Grey-Catppuccin-Light
 ```
 
+## Plain folder icons
+
+Colloid draws a small symbol inside the standard user-folder icons (a page on
+Documents, a down arrow on Downloads, a note on Music, and so on).
+`build-icons.sh` replaces the icons for Desktop, Documents, Downloads, Music,
+Pictures, Public, Templates and Videos — plus their aliases and `-symbolic`
+variants — with symlinks to the plain `folder.svg` / `folder-symbolic.svg` in
+each theme directory, so every folder in your home reads as the same grey
+folder. This is applied to all three Catppuccin-grey variants.
+
 ## Launcher icon
 
 `start-here-grid.svg` is a custom Catppuccin-grey app-grid icon — nine rounded

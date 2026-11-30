@@ -36,10 +36,10 @@ colors) is derived from those roles so the whole desktop stays on-palette.
 | **Plasma style** | `Dux Purple` — nine-slice rounded surfaces (14 px panel, 16 px popups, 12 px tooltips), translucent with adaptive transparency, subtle top highlight |
 | **Splash screen** | `Dux Purple` — dark Material glow, gradient "D" monogram, purple spinner |
 | **SDDM theme** | `DuxPurple` — matching greeter with aurora wallpaper, centered bold clock, rounded password card with a plain username field, session/power controls |
-| **Wallpaper** | 3840×2160 procedural aurora, generated from the same palette |
+| **Wallpaper** | 3840×2160 procedural aurora (JPEG, ~3.5 MB total), generated from the same palette |
 | **Konsole schemes** | `Dux Purple` (solid) and `Dux Purple (Light Blur)` — matching ANSI palette; the blur scheme uses 88 % opacity + Konsole's native `Blur=true` |
 | **Window decoration** | Breeze (Tiny borders) — follows the scheme, so the titlebar is the same `#1A181E` |
-| **Icons** | `Colloid-Grey-Catppuccin-Dark` — plain Colloid with Catppuccin grey folders and a custom full-size Catppuccin-grey app-grid launcher (see [icons/README.md](icons/README.md)) |
+| **Icons** | `Colloid-Grey-Catppuccin-Dark` — plain Colloid with unmarked Catppuccin grey folders (no overlay symbols on Desktop/Documents/Downloads/etc.) and a custom full-size Catppuccin-grey app-grid launcher (see [icons/README.md](icons/README.md)) |
 | **Bash prompt** | `Dux Purple` — two-line Catppuccin prompt with git status, Mocha `ls` colours and man-page colours |
 | **Fastfetch** | `Dux Purple` — gradient D monogram, sectioned system/hardware/extras cards, palette swatches; installed to `~/.config/fastfetch` |
 | **Cursor** | Breeze cursors |
@@ -58,7 +58,9 @@ sets the wallpaper. To only install without applying:
 ./install.sh --no-apply
 ```
 
-Then pick it manually in **System Settings → Appearance → Global Theme**.
+Add `--no-icons` to skip the (comparatively slow) icon-finishing pass on
+reinstalls. Then pick the theme manually in **System Settings → Appearance →
+Global Theme**.
 
 ## SDDM login screen
 
@@ -171,16 +173,20 @@ Everything is generated from `build.py` — edit the `P = {...}` palette at the
 top, run `python3 build.py && ./install.sh`, and the colour scheme, Plasma SVGs,
 splash, Konsole scheme, SDDM theme and wallpaper source are all regenerated
 consistently. The SDDM background is re-rendered at 1920×1080 so the greeter
-stays light. The greeter preview at `sddm/DuxPurple/preview.png` is rendered
-from the current QML; the image at the top of this README is the Plasma
-global-theme preview. The bash prompt and the static fastfetch config live in
-their own folders (`bash/`, `fastfetch/`) and are copied verbatim by the
-installer; change the hex values there if you change `P`.
+stays light. Desktop wallpapers are encoded as 4K JPEG (`q:v 2`) so the grain
+survives without the ~12 MB-per-image PNG cost; `build.py` skips assets that are
+newer than their SVG source. The greeter preview at
+`sddm/DuxPurple/preview.png` is rendered from the current QML; the image at the
+top of this README is the Plasma global-theme preview. The bash prompt and the
+static fastfetch config live in their own folders (`bash/`, `fastfetch/`) and
+are copied verbatim by the installer; change the hex values there if you change
+`P`.
 
 Useful knobs in `build.py`:
 
-- `frame_svg(..., r, opacity)` — corner radius and translucency of panel,
-  popups and tooltips (per variant: `widgets`, `translucent`, `opaque`, `solid`).
+- `frame_svg(..., r, opacity, highlight_height)` — corner radius, translucency
+  and top-highlight thickness of panel, popups and tooltips (per variant:
+  `widgets`, `translucent`, `opaque`, `solid`).
 - `wallpaper_svg()` — wallpaper composition.
 - `color_scheme()` — KDE colour role mapping.
 - `sddm_main_qml()` / `sddm_theme_conf()` — greeter layout, palette and options.

@@ -6,6 +6,9 @@ __pycache__/
 fastfetch/api-key.txt
 fastfetch/city.txt
 
+# Upstream Colloid clone kept locally for testing; install it separately.
+icons/Colloid-icon-theme/
+
 # Editor / OS noise
 .DS_Store
 *.swp

@@ -1,18 +1,25 @@
 #!/usr/bin/env bash
 # Dux Purple — installer for KDE Plasma 6
-# Usage: ./install.sh [--no-apply]
+# Usage: ./install.sh [--no-apply] [--no-icons]
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 APPLY=1
-[[ "${1:-}" == "--no-apply" ]] && APPLY=0
+SKIP_ICONS=0
+for arg in "$@"; do
+    case "$arg" in
+        --no-apply) APPLY=0 ;;
+        --no-icons) SKIP_ICONS=1 ;;  # useful for quick reinstalls
+        *) echo "Unknown option: $arg" >&2; exit 2 ;;
+    esac
+done
 
 echo ":: Installing Dux Purple into $DATA"
 
 # Icon finishing step: pure Colloid (Catppuccin grey) + custom launcher glyph.
 # Silently skipped if the Colloid variant is not installed.
-if [[ -x "$SRC/icons/build-icons.sh" ]]; then
+if [[ $SKIP_ICONS -eq 0 && -x "$SRC/icons/build-icons.sh" ]]; then
     "$SRC/icons/build-icons.sh" || echo "  ! icon theme skipped (see icons/README.md)"
 fi
 
@@ -46,7 +53,12 @@ rm -rf "$DATA/plasma/desktoptheme/dux-purple" \
 cp -r "$SRC/plasma/desktoptheme/dux-purple"    "$DATA/plasma/desktoptheme/"
 cp -r "$SRC/plasma/look-and-feel/dev.dux.purple" "$DATA/plasma/look-and-feel/"
 
-cp -f "$SRC"/wallpapers/*.png "$DATA/wallpapers/DuxPurple/"
+# JPEG wallpapers replace the old ~12 MB PNG samples.
+for name in dux-purple abandoned-station anime-sakura nature-lake; do
+    rm -f "$DATA/wallpapers/DuxPurple/$name.png"
+done
+cp -f "$SRC"/wallpapers/*.jpg "$DATA/wallpapers/DuxPurple/" 2>/dev/null || true
+cp -f "$SRC"/wallpapers/*.png "$DATA/wallpapers/DuxPurple/" 2>/dev/null || true
 
 # SDDM greeter: staged in the user data dir; ./install-sddm.sh makes it active.
 rm -rf "$DATA/sddm/themes/DuxPurple"
@@ -61,7 +73,9 @@ if [[ $APPLY -eq 1 ]]; then
         lookandfeeltool -a dev.dux.purple || true
     fi
     if command -v plasma-apply-wallpaperimage >/dev/null; then
-        plasma-apply-wallpaperimage "$DATA/wallpapers/DuxPurple/dux-purple.png" || true
+        WALLPAPER="$DATA/wallpapers/DuxPurple/dux-purple.jpg"
+        [[ -f "$WALLPAPER" ]] || WALLPAPER="$DATA/wallpapers/DuxPurple/dux-purple.png"
+        plasma-apply-wallpaperimage "$WALLPAPER" || true
     fi
     if command -v kwriteconfig6 >/dev/null; then
         echo ":: Selecting the Konsole profile with light blur"

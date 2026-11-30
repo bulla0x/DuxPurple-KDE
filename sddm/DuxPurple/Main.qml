@@ -319,12 +319,13 @@ Item {
         }
         Rectangle {
             anchors.top: parent.top
-            anchors.topMargin: 1
+            anchors.topMargin: px(2)
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width - px(80)
-            height: 1
+            height: px(3)
+            radius: px(2)
             color: cPrimary
-            opacity: 0.45
+            opacity: 0.6
         }
 
         SequentialAnimation {

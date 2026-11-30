@@ -20,6 +20,7 @@ import json
 import os
 import pathlib
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -28,6 +29,9 @@ IPINFO_URL = "https://ipinfo.io/json"
 OPENWEATHER_URL = "https://api.openweathermap.org/data/2.5/weather"
 CITY_FILE = pathlib.Path(__file__).with_name("city.txt")
 KEY_FILE = pathlib.Path(__file__).with_name("api-key.txt")
+CACHE_FILE = (pathlib.Path(os.environ.get("XDG_CACHE_HOME", "~/.cache")).expanduser()
+              / "dux-purple" / "weather.json")
+CACHE_TTL = 600  # seconds; fastfetch should not hit the network on every shell
 PLACEHOLDER_KEY = "enter your openweather api key here"
 PLACEHOLDER_CITY = "enter your city name here"
 
@@ -51,6 +55,28 @@ def fetch(url: str, timeout: float) -> dict:
     request = urllib.request.Request(url, headers={"User-Agent": "fastfetch-openweather/1.0"})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return json.load(response)
+
+
+def cached_result(location: str) -> str | None:
+    try:
+        data = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+        if (data.get("location") == location
+                and time.time() - data.get("time", 0) < CACHE_TTL):
+            text = data.get("text")
+            if isinstance(text, str):
+                return text
+    except (OSError, ValueError, TypeError):
+        pass
+    return None
+
+
+def remember(location: str, text: str) -> None:
+    try:
+        CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        CACHE_FILE.write_text(json.dumps({"location": location, "time": time.time(),
+                                          "text": text}), encoding="utf-8")
+    except OSError:
+        pass
 
 
 def manual_city() -> str:
@@ -89,6 +115,12 @@ def main() -> None:
         return
 
     city = manual_city()
+    location = city or "ip"
+    hit = cached_result(location)
+    if hit:
+        print(hit)
+        return
+
     try:
         if city:
             label, location = resolve_city(city)
@@ -105,6 +137,7 @@ def main() -> None:
         output = f"{temp:g}°C - {description.capitalize()}"
         if label and os.environ.get("FASTFETCH_SHOW_CITY", "").lower() in {"1", "true", "yes"}:
             output += f" ({label})"
+        remember(location, output)
         print(output)
     except urllib.error.HTTPError as error:
         try:

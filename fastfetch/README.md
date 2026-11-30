@@ -68,6 +68,8 @@ as unset. Pin a city with a name or `Name:lat,lon` in `city.txt`, via
 city, the script geolocates the machine's public IP through ipinfo.io. Cities
 missing from OpenWeather's name lookup can be added to `CITIES` in
 `openweather.py`. The city label is hidden unless `FASTFETCH_SHOW_CITY=1`.
+Successful lookups are cached in `$XDG_CACHE_HOME/dux-purple/weather.json` for
+10 minutes, so opening a new shell does not re-query the network each time.
 
 Requires `fastfetch` ≥ 2.x and `python3`; network access is only used by the
 weather module.

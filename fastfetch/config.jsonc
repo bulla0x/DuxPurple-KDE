@@ -1,6 +1,6 @@
 // Dux Purple — fastfetch tuned to the desktop
 // Install with ./install.sh (see fastfetch/README.md).
-// Palette from DuxPurple.colors / DuxPurple-Blur.colorscheme + dux-purple.png
+// Palette from DuxPurple.colors / DuxPurple-Blur.colorscheme + dux-purple.jpg
 // accent #D0BCFF · light #EADDFF · dim #665790 · text #E6E0E9 · muted #948F99
 {
     "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",

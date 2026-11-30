@@ -15,7 +15,7 @@
   </g>
   <g id="top" transform="translate(14,0)">
     <rect x="0" y="0" width="1" height="14" style="opacity:1.0;fill:currentColor" class="ColorScheme-Background"/>
-    <rect x="0" y="0" width="1" height="1" style="opacity:0.09;fill:currentColor" class="ColorScheme-Text"/>
+    <rect x="0" y="0" width="1" height="3" style="opacity:0.22;fill:currentColor" class="ColorScheme-Text"/>
   </g>
   <g id="topright" transform="translate(96,0) scale(-1,1)">
     <use xlink:href="#corner" style="opacity:1.0;fill:currentColor" class="ColorScheme-Background"/>
