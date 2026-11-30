@@ -53,8 +53,11 @@ cd ~/DuxPurple-KDE
 ./dux-purple.sh setup            # build + user install + system SDDM + select
 ```
 
-`setup` regenerates assets, stages the theme in `~/.local/share`, then installs
-the SDDM greeter system-wide (asks for root). Run just parts of it:
+`setup` is **interactive**: it regenerates assets, then asks yes/no for every
+feature — apply to Plasma, set wallpaper, Konsole profile, panel tightening,
+bash prompt, fastfetch, icon finishing, SDDM login screen and **login-screen
+wallpaper blur**. Add `--non-interactive` (or `--yes`) to accept defaults.
+Run just parts of it:
 
 ```bash
 ./dux-purple.sh build            # regenerate assets only
@@ -68,9 +71,10 @@ the SDDM greeter system-wide (asks for root). Run just parts of it:
 `install` copies everything into `~/.local/share`, applies the global theme and
 sets the wallpaper; `--no-apply` only stages the files. `--no-icons` skips the
 (comparatively slow) icon-finishing pass on reinstalls. Then pick the theme in
-**System Settings → Appearance → Global Theme**. `setup` accepts `--no-icons`,
-`--no-apply`, `--blur` / `--no-blur`. The old `install.sh`, `install-sddm.sh`,
-`sddm-blur.sh` and `uninstall.sh` remain as thin wrappers around it.
+**System Settings → Appearance → Global Theme**. `setup` accepts
+`--non-interactive`, `--no-build`, `--no-apply`, `--no-icons`, `--no-wallpaper`,
+`--no-konsole`, `--no-panel`, `--no-bash`, `--no-fastfetch`, `--no-sddm`,
+`--blur` / `--no-blur`. `dux-purple.sh` is the only shell script.
 
 ## SDDM login screen
 
@@ -100,7 +104,7 @@ and theme directory).
 
 > **Wayland note:** SDDM is the *login* screen. On Plasma Wayland the *lock*
 > screen is drawn by kscreenlocker, not SDDM — it follows the global theme's
-> colour scheme and wallpaper, which `install.sh` already applies. On X11,
+> colour scheme and wallpaper, which `dux-purple.sh install` already applies. On X11,
 > SDDM handles both and this theme covers both.
 
 Colours, background, clock format, power buttons and card translucency are
@@ -150,7 +154,7 @@ Open a new terminal, or run `source ~/.bashrc`, to activate it.
 
 [`fastfetch/config.jsonc`](fastfetch/config.jsonc) is the same palette as the
 desktop: gradient D monogram, `◆ SYSTEM / HARDWARE / EXTRAS` sections, bar
-modules and a palette row. `./install.sh` backs up an existing `config.jsonc`
+modules and a palette row. `./dux-purple.sh install` backs up an existing `config.jsonc`
 to `config.jsonc.dux-purple.bak`, then installs the config and two helper
 scripts into `${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch`. Use `--no-apply`
 to stage the files without replacing your active config.
@@ -188,12 +192,12 @@ choices are intentionally *not* forced:
    pick **Custom → `#D0BCFF`** if you want the lavender accent on window
    buttons and focus rings (Plasma already derives it from the scheme on 6.8).
 5. **Fastfetch** — put your OpenWeather key in `fastfetch/api-key.txt` (or
-   export it) and run `./install.sh` to replace your active config.
+   export it) and run `./dux-purple.sh install` to replace your active config.
 
 ## Uninstall
 
 ```bash
-./uninstall.sh
+./dux-purple.sh uninstall
 ```
 
 Then re-apply `Breeze Dark` from *System Settings → Global Theme*. The
@@ -203,7 +207,7 @@ uninstaller also restores your previous `fastfetch/config.jsonc` from its
 ## Customising
 
 Everything is generated from `build.py` — edit the `P = {...}` palette at the
-top, run `python3 build.py && ./install.sh`, and the colour scheme, Plasma SVGs,
+top, run `./dux-purple.sh setup` (which calls `build.py`), and the colour scheme, Plasma SVGs,
 splash, Konsole scheme, SDDM theme and wallpaper source are all regenerated
 consistently. The SDDM background is re-rendered at 1920×1080 so the greeter
 stays light. Desktop wallpapers are encoded as 4K JPEG (`q:v 2`) so the grain

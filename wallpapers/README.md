@@ -1,7 +1,7 @@
 # Wallpapers
 
 All wallpapers start as 3840×2160 SVG sources and are rasterised by `build.py` /
-`install.sh` into `~/.local/share/wallpapers/DuxPurple/`. The 4K JPEGs keep the
+`dux-purple.sh install` into `~/.local/share/wallpapers/DuxPurple/`. The 4K JPEGs keep the
 fine grain of the original PNGs at a fraction of the size (~3.5 MB total instead
 of ~54 MB). SVG sources stay in this directory; the JPEGs are generated assets.
 
@@ -19,14 +19,14 @@ plasma-apply-wallpaperimage ~/.local/share/wallpapers/DuxPurple/anime-sakura.jpg
 ```
 
 Replace the filename with whichever sample you want. The default wallpaper is
-still applied by `install.sh`; samples are extra.
+still applied by `dux-purple.sh install`; samples are extra.
 
 ## Edit
 
 Edit the matching `*.svg`, then:
 
 ```bash
-python3 build.py && ./install.sh
+./dux-purple.sh setup
 ```
 
 `build.py` prefers `ffmpeg` (or `vips`) for the JPEG conversion and falls back to

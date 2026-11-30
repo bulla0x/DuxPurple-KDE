@@ -2,7 +2,7 @@
 __pycache__/
 *.py[cod]
 
-# Local fastfetch secrets / location (install.sh copies these if present)
+# Local fastfetch secrets / location (dux-purple.sh copies these if present)
 fastfetch/api-key.txt
 fastfetch/city.txt
 

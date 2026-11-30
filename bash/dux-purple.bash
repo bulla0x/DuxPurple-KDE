@@ -1,6 +1,6 @@
 # Dux Purple — Bash prompt theme
 # Catppuccin Mocha colours, two-line prompt, git awareness.
-# Source this from ~/.bashrc (install.sh does it for you).
+# Source this from ~/.bashrc (dux-purple.sh does it for you).
 
 # Non-interactive shells have no business setting a prompt.
 case $- in

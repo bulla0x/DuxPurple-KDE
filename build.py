@@ -4,7 +4,7 @@ Dux Purple — a Material You (Material Design 3) global theme for KDE Plasma 6.
 Palette derived from Dux Shell's stock "Purple" dark theme.
 
 Generates every asset (color schemes, Plasma style SVGs, splash, SDDM greeter,
-wallpaper sources and their JPEG rasters) into the source tree. Run install.sh
+wallpaper sources and their JPEG rasters) into the source tree. Run `./dux-purple.sh install`
 afterwards.
 """
 import os

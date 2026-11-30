@@ -9,7 +9,7 @@ A fastfetch config matching the rest of the theme: purple gradient monogram,
 ## Install
 
 ```bash
-./install.sh                 # from the repo root
+./dux-purple.sh install   # from the repo root
 fastfetch                    # see it
 ```
 
@@ -17,10 +17,10 @@ The installer stages `config.jsonc`, `osage.py` and `openweather.py` in
 `~/.local/share/dux-purple/fastfetch`. With apply enabled it backs up any
 existing `~/.config/fastfetch/config.jsonc` to
 `config.jsonc.dux-purple.bak` and copies the staged files into
-`${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch`. `./install.sh --no-apply`
+`${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch`. `./dux-purple.sh install --no-apply`
 only stages them.
 
-`./uninstall.sh` removes the files carrying the Dux Purple header and restores
+`./dux-purple.sh uninstall` removes the files carrying the Dux Purple header and restores
 the backup.
 
 ## Palette
@@ -55,7 +55,7 @@ The weather row calls `openweather.py`. It needs an
 
 ```bash
 export OPENWEATHER_API_KEY=your_key_here
-# or, before running install.sh:
+# or, before running dux-purple.sh install:
 echo your_key_here > fastfetch/api-key.txt
 ```
 

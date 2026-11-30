@@ -26,7 +26,7 @@ Colloid-Grey-Catppuccin-Light
 
 Colloid draws a small symbol inside the standard user-folder icons (a page on
 Documents, a down arrow on Downloads, a note on Music, and so on).
-`build-icons.sh` replaces the icons for Desktop, Documents, Downloads, Music,
+`./dux-purple.sh icons` replaces the icons for Desktop, Documents, Downloads, Music,
 Pictures, Public, Templates and Videos — plus their aliases and `-symbolic`
 variants — with symlinks to the plain `folder.svg` / `folder-symbolic.svg` in
 each theme directory, so every folder in your home reads as the same grey
@@ -39,13 +39,13 @@ tiles in `#CDD6F4 → #7F849C` greys, with one mauve (`#CBA6F7 → #B49CFF`) til
 and a small white sparkle. It fills the whole canvas so the panel launcher is
 the same visual weight as the other panel icons.
 
-`build-icons.sh` symlinks it over **all** launcher glyph names
+`./dux-purple.sh icons` symlinks it over **all** launcher glyph names
 (`start-here`, `start-here-kde`, `start-here-kde-plasma`) in every variant.
 Kickoff uses `start-here-kde`, which is why overriding only `start-here.svg`
 left the launcher looking small.
 
 ```bash
-./icons/build-icons.sh     # rebuild the launcher overrides
+./dux-purple.sh icons     # rebuild launcher + plain-folder overrides
 ```
 
 The script also removes leftovers from the earlier Papirus hybrid experiment
@@ -54,5 +54,5 @@ folder variants, so only the grey/Catppuccin folders remain.
 
 ## Reverting
 
-`../uninstall.sh` deletes the sparkle symlinks. Reinstalling Colloid restores
+`../dux-purple.sh uninstall` deletes the sparkle symlinks. Reinstalling Colloid restores
 the stock launcher glyph.

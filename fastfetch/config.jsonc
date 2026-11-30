@@ -1,5 +1,5 @@
 // Dux Purple — fastfetch tuned to the desktop
-// Install with ./install.sh (see fastfetch/README.md).
+// Install with ./dux-purple.sh install (see fastfetch/README.md).
 // Palette from DuxPurple.colors / DuxPurple-Blur.colorscheme + dux-purple.jpg
 // accent #D0BCFF · light #EADDFF · dim #665790 · text #E6E0E9 · muted #948F99
 {
@@ -203,7 +203,7 @@
             "type": "command",
             "key": "WEATHER   ",
             // OpenWeather via openweather.py. Put the key in fastfetch/api-key.txt
-            // (gitignored, copied by install.sh) or export OPENWEATHER_API_KEY.
+            // (gitignored, copied by dux-purple.sh install) or export OPENWEATHER_API_KEY.
             // Pin a city in fastfetch/city.txt, pass "Name:lat,lon", or leave it
             // empty to geolocate by public IP. FASTFETCH_SHOW_CITY=1 shows the label.
             "text": "python3 ${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/openweather.py",

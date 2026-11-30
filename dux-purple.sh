@@ -12,12 +12,15 @@ usage() {
 Dux Purple — all-in-one manager
 
 Usage:
-  ./dux-purple.sh setup [--no-icons] [--blur|--no-blur]
-      Regenerate assets, install into $DATA, then install SDDM system-wide.
+  ./dux-purple.sh setup [--non-interactive] [--no-apply] [--no-icons]
+      Interactive all-in-one install: asks per feature.
   ./dux-purple.sh build
       Regenerate colour schemes, SVGs, SDDM theme and raster wallpapers.
   ./dux-purple.sh install [--no-apply] [--no-icons] [--blur|--no-blur]
+      [--no-wallpaper] [--no-konsole] [--no-panel] [--no-bash] [--no-fastfetch]
       Stage the user-local theme (no root needed).
+  ./dux-purple.sh icons
+      Finish Colloid icons (plain folders + app-grid launcher).
   ./dux-purple.sh sddm [--no-apply] [--blur|--no-blur]
       Install the greeter into /usr/share/sddm/themes (asks for root).
   ./dux-purple.sh blur on|off|status
@@ -25,21 +28,31 @@ Usage:
   ./dux-purple.sh uninstall
       Remove the user-local theme and restore previous configs.
 
-The old entry points (install.sh, install-sddm.sh, sddm-blur.sh, uninstall.sh)
-are kept as thin wrappers around this script.
+This is the only shell entry point; old install.sh/install-sddm.sh/
+sddm-blur.sh/uninstall.sh wrappers have been removed.
 EOF
 }
 
 parse_common() {
-    # Sets APPLY, SKIP_ICONS and BLUR for the caller.
+    # Sets install/sddm feature switches for the caller.
     APPLY=1
     SKIP_ICONS=0
+    SKIP_WALLPAPER=0
+    SKIP_KONSOLE=0
+    SKIP_PANEL=0
+    SKIP_BASH=0
+    SKIP_FASTFETCH=0
     BLUR=""
     local arg
     for arg in "$@"; do
         case "$arg" in
             --no-apply) APPLY=0 ;;
             --no-icons) SKIP_ICONS=1 ;;
+            --no-wallpaper) SKIP_WALLPAPER=1 ;;
+            --no-konsole) SKIP_KONSOLE=1 ;;
+            --no-panel) SKIP_PANEL=1 ;;
+            --no-bash) SKIP_BASH=1 ;;
+            --no-fastfetch) SKIP_FASTFETCH=1 ;;
             --blur) BLUR=on ;;
             --no-blur) BLUR=off ;;
             *) echo "Unknown option: $arg" >&2; exit 2 ;;
@@ -92,6 +105,100 @@ cmd_blur() {
     esac
 }
 
+ask() {
+    # ask <question> <default yes|no>; honours non-interactive mode.
+    local question="$1" default="${2:-yes}" answer
+    local prompt="Y/n"
+    [[ "$default" == yes ]] || prompt="y/N"
+    if [[ "${INTERACTIVE:-0}" -eq 0 || ! -t 0 ]]; then
+        answer="$default"
+    else
+        printf '%s [%s] ' "$question" "$prompt"
+        read -r answer || answer=""
+    fi
+    [[ -n "$answer" ]] || answer="$default"
+    case "$answer" in
+        y|Y|yes|YES|Yes|1|on|ON|On|true|TRUE) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+cmd_icons() {
+    # Merged former icons/build-icons.sh.
+    local icons="$DATA/icons"
+    local theme="Colloid-Grey-Catppuccin-Dark"
+    local variants=(
+        "Colloid-Grey-Catppuccin"
+        "Colloid-Grey-Catppuccin-Dark"
+        "Colloid-Grey-Catppuccin-Light"
+    )
+    local launcher="$SRC/icons/start-here-grid.svg"
+
+    if [[ ! -f "$icons/$theme/index.theme" ]]; then
+        echo "! $theme is not installed in $icons"
+        echo "  Install it with:"
+        echo "    git clone --depth 1 https://github.com/vinceliuice/Colloid-icon-theme.git"
+        echo "    cd Colloid-icon-theme && ./install.sh -s catppuccin -t grey -p -a"
+        return 1
+    fi
+
+    rm -rf "$icons/DuxPurple" \
+           "$icons/Papirus" \
+           "$icons/Papirus-Dark" \
+           "$icons/Colloid-Purple" \
+           "$icons/Colloid-Purple-Dark" \
+           "$icons/Colloid-Purple-Light"
+
+    find "$icons" -maxdepth 5 -type l \
+         \( -lname '*start-here-dux.svg' -o -lname '*start-here-sparkle.svg' \) \
+         -delete 2>/dev/null || true
+
+    local variant f base name dir plain
+    for variant in "${variants[@]}"; do
+        [[ -d "$icons/$variant" ]] || continue
+
+        find "$icons/$variant" \( -type f -o -type l \) -iname '*purple*' -delete 2>/dev/null || true
+
+        while IFS= read -r f; do
+            ln -sfn "$launcher" "$f"
+        done < <(find "$icons/$variant" \( -type f -o -type l \) \
+                      \( -name start-here.svg \
+                      -o -name start-here-kde.svg \
+                      -o -name start-here-kde-plasma.svg \) -print)
+
+        while IFS= read -r -d '' f; do
+            base="$(basename "$f")"
+            name="${base%.svg}"
+            name="${name%-symbolic}"
+            case "$name" in
+                desktop|user-desktop|folder-desktop \
+                |folder-documents|folders-documents \
+                |folder-download|folder-downloads|folder_download|folder_downloads \
+                |folders-downloads \
+                |folder-music|folder-sound|folders-music \
+                |folder-pictures|folder-image|folder-images \
+                |folder-public|folder-publicshare \
+                |folder-templates \
+                |folder-videos|folder-video) ;;
+                *) continue ;;
+            esac
+            dir="$(dirname "$f")"
+            if [[ -f "$dir/folder.svg" ]]; then
+                plain="folder.svg"
+            elif [[ -f "$dir/folder-symbolic.svg" ]]; then
+                plain="folder-symbolic.svg"
+            else
+                continue
+            fi
+            [[ "$base" == "$plain" ]] || ln -sfn "$plain" "$f"
+        done < <(find "$icons/$variant" \( -type f -o -type l \) -name '*.svg' -print0)
+
+        gtk-update-icon-cache -qf "$icons/$variant" >/dev/null 2>&1 || true
+    done
+
+    echo "Icons: pure Colloid ($theme), plain grey folders, app-grid launcher"
+}
+
 cmd_build() {
     echo ":: Regenerating Dux Purple assets"
     python3 "$SRC/build.py"
@@ -101,8 +208,8 @@ cmd_install() {
     parse_common "$@"
     echo ":: Installing Dux Purple into $DATA"
 
-    if [[ $SKIP_ICONS -eq 0 && -x "$SRC/icons/build-icons.sh" ]]; then
-        "$SRC/icons/build-icons.sh" || echo "  ! icon theme skipped (see icons/README.md)"
+    if [[ $SKIP_ICONS -eq 0 ]]; then
+        cmd_icons || echo "  ! icon theme skipped (see icons/README.md)"
     fi
 
     install -d "$DATA/color-schemes" \
@@ -154,53 +261,60 @@ cmd_install() {
         if command -v lookandfeeltool >/dev/null; then
             lookandfeeltool -a dev.dux.purple || true
         fi
-        if command -v plasma-apply-wallpaperimage >/dev/null; then
+        if [[ $SKIP_WALLPAPER -eq 0 ]] && command -v plasma-apply-wallpaperimage >/dev/null; then
             local wallpaper="$DATA/wallpapers/DuxPurple/dux-purple.jpg"
             [[ -f "$wallpaper" ]] || wallpaper="$DATA/wallpapers/DuxPurple/dux-purple.png"
             plasma-apply-wallpaperimage "$wallpaper" || true
         fi
-        if command -v kwriteconfig6 >/dev/null; then
+        if [[ $SKIP_KONSOLE -eq 0 ]] && command -v kwriteconfig6 >/dev/null; then
             echo ":: Selecting the Konsole profile with light blur"
             kwriteconfig6 --file konsolerc --group "Desktop Entry" \
                 --key DefaultProfile DuxPurple-Blur.profile
-            echo ":: Setting panel icon size to 32 px (tighter dock icons)"
-            kwriteconfig6 --file kdeglobals --group Icons --key Panel 32
+        fi
+        if [[ $SKIP_PANEL -eq 0 ]]; then
+            if command -v kwriteconfig6 >/dev/null; then
+                echo ":: Setting panel icon size to 32 px (tighter dock icons)"
+                kwriteconfig6 --file kdeglobals --group Icons --key Panel 32
+            fi
+            local pshellrc="$HOME/.config/plasmashellrc"
+            if [[ -f "$pshellrc" ]]; then
+                echo ":: Setting panel thickness to 46 px"
+                sed -i -E '/^\[PlasmaViews\]\[Panel [0-9]+\]\[Defaults\]$/,/^\[/{
+                    s/^thickness=.*/thickness=46/
+                }' "$pshellrc"
+            fi
         fi
 
-        local pshellrc="$HOME/.config/plasmashellrc"
-        if [[ -f "$pshellrc" ]]; then
-            echo ":: Setting panel thickness to 46 px"
-            sed -i -E '/^\[PlasmaViews\]\[Panel [0-9]+\]\[Defaults\]$/,/^\[/{
-                s/^thickness=.*/thickness=46/
-            }' "$pshellrc"
-        fi
-
-        local bashrc="$HOME/.bashrc"
-        touch "$bashrc"
-        if ! grep -qF 'dux-purple.bash' "$bashrc"; then
-            echo ":: Adding the bash prompt to $bashrc"
-            cat >> "$bashrc" <<EOF
+        if [[ $SKIP_BASH -eq 0 ]]; then
+            local bashrc="$HOME/.bashrc"
+            touch "$bashrc"
+            if ! grep -qF 'dux-purple.bash' "$bashrc"; then
+                echo ":: Adding the bash prompt to $bashrc"
+                cat >> "$bashrc" <<EOF
 # >>> dux-purple bash >>>
 source "$DATA/dux-purple/bash/dux-purple.bash"
 # <<< dux-purple bash <<<
 EOF
+            fi
         fi
 
-        local ff_dir="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch"
-        install -d "$ff_dir"
-        if [[ -f "$ff_dir/config.jsonc" && ! -f "$ff_dir/config.jsonc.dux-purple.bak" ]]; then
-            echo ":: Backing up existing fastfetch config to $ff_dir/config.jsonc.dux-purple.bak"
-            cp -p "$ff_dir/config.jsonc" "$ff_dir/config.jsonc.dux-purple.bak"
-        fi
-        echo ":: Installing the Dux Purple fastfetch config into $ff_dir"
-        cp -f "$DATA/dux-purple/fastfetch/"*.py \
-              "$DATA/dux-purple/fastfetch/config.jsonc" "$ff_dir/"
-        for f in api-key.txt city.txt; do
-            if [[ -f "$DATA/dux-purple/fastfetch/$f" ]]; then
-                cp -f "$DATA/dux-purple/fastfetch/$f" "$ff_dir/$f"
+        if [[ $SKIP_FASTFETCH -eq 0 ]]; then
+            local ff_dir="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch"
+            install -d "$ff_dir"
+            if [[ -f "$ff_dir/config.jsonc" && ! -f "$ff_dir/config.jsonc.dux-purple.bak" ]]; then
+                echo ":: Backing up existing fastfetch config to $ff_dir/config.jsonc.dux-purple.bak"
+                cp -p "$ff_dir/config.jsonc" "$ff_dir/config.jsonc.dux-purple.bak"
             fi
-        done
-        [[ ! -f "$ff_dir/api-key.txt" ]] || chmod 600 "$ff_dir/api-key.txt"
+            echo ":: Installing the Dux Purple fastfetch config into $ff_dir"
+            cp -f "$DATA/dux-purple/fastfetch/"*.py \
+                  "$DATA/dux-purple/fastfetch/config.jsonc" "$ff_dir/"
+            for f in api-key.txt city.txt; do
+                if [[ -f "$DATA/dux-purple/fastfetch/$f" ]]; then
+                    cp -f "$DATA/dux-purple/fastfetch/$f" "$ff_dir/$f"
+                fi
+            done
+            [[ ! -f "$ff_dir/api-key.txt" ]] || chmod 600 "$ff_dir/api-key.txt"
+        fi
     fi
 
     echo
@@ -334,18 +448,66 @@ cmd_uninstall() {
 }
 
 cmd_setup() {
-    local install_args=() sddm_args=() arg
+    INTERACTIVE=1
+    local do_build=1 do_icons=1 do_apply=1
+    local do_wallpaper=1 do_konsole=1 do_panel=1 do_bash=1 do_fastfetch=1
+    local do_sddm=1 do_blur=1
+    local arg default
+
     for arg in "$@"; do
         case "$arg" in
-            --no-icons) install_args+=("$arg") ;;
-            --no-apply) install_args+=("$arg"); sddm_args+=("$arg") ;;
-            --blur|--no-blur) install_args+=("$arg"); sddm_args+=("$arg") ;;
+            --non-interactive|--yes|-y) INTERACTIVE=0 ;;
+            --no-build) do_build=0 ;;
+            --no-icons) do_icons=0 ;;
+            --no-apply) do_apply=0 ;;
+            --no-wallpaper) do_wallpaper=0 ;;
+            --no-konsole) do_konsole=0 ;;
+            --no-panel) do_panel=0 ;;
+            --no-bash) do_bash=0 ;;
+            --no-fastfetch) do_fastfetch=0 ;;
+            --no-sddm) do_sddm=0 ;;
+            --blur) do_blur=1 ;;
+            --no-blur) do_blur=0 ;;
             *) echo "Unknown option: $arg" >&2; exit 2 ;;
         esac
     done
-    cmd_build
+
+    echo "Dux Purple interactive setup — answer Y/n (Enter keeps the default)"
+    default=yes; [[ $do_build -eq 1 ]] || default=no
+    if ask "Regenerate assets with build.py?" "$default"; then do_build=1; else do_build=0; fi
+    default=yes; [[ $do_icons -eq 1 ]] || default=no
+    if ask "Finish Colloid icons (plain folders + app-grid launcher)?" "$default"; then do_icons=1; else do_icons=0; fi
+    default=yes; [[ $do_apply -eq 1 ]] || default=no
+    if ask "Apply to the current Plasma session?" "$default"; then do_apply=1; else do_apply=0; fi
+    default=yes; [[ $do_wallpaper -eq 1 ]] || default=no
+    if ask "Set the Dux Purple wallpaper?" "$default"; then do_wallpaper=1; else do_wallpaper=0; fi
+    default=yes; [[ $do_konsole -eq 1 ]] || default=no
+    if ask "Select the Dux Purple Konsole profile (light blur)?" "$default"; then do_konsole=1; else do_konsole=0; fi
+    default=yes; [[ $do_panel -eq 1 ]] || default=no
+    if ask "Tighten panel (icon 32, thickness 46)?" "$default"; then do_panel=1; else do_panel=0; fi
+    default=yes; [[ $do_bash -eq 1 ]] || default=no
+    if ask "Add the Dux Purple bash prompt to ~/.bashrc?" "$default"; then do_bash=1; else do_bash=0; fi
+    default=yes; [[ $do_fastfetch -eq 1 ]] || default=no
+    if ask "Install the Dux Purple fastfetch config?" "$default"; then do_fastfetch=1; else do_fastfetch=0; fi
+    default=yes; [[ $do_sddm -eq 1 ]] || default=no
+    if ask "Install + select the SDDM login screen theme (needs root)?" "$default"; then do_sddm=1; else do_sddm=0; fi
+    default=yes; [[ $do_blur -eq 1 ]] || default=no
+    if ask "Blur the login-screen background wallpaper?" "$default"; then do_blur=1; else do_blur=0; fi
+
+    local install_args=() sddm_args=()
+    [[ $do_apply -eq 1 ]] || install_args+=(--no-apply)
+    [[ $do_icons -eq 1 ]] || install_args+=(--no-icons)
+    [[ $do_wallpaper -eq 1 ]] || install_args+=(--no-wallpaper)
+    [[ $do_konsole -eq 1 ]] || install_args+=(--no-konsole)
+    [[ $do_panel -eq 1 ]] || install_args+=(--no-panel)
+    [[ $do_bash -eq 1 ]] || install_args+=(--no-bash)
+    [[ $do_fastfetch -eq 1 ]] || install_args+=(--no-fastfetch)
+    if [[ $do_blur -eq 1 ]]; then install_args+=(--blur); sddm_args+=(--blur); else install_args+=(--no-blur); sddm_args+=(--no-blur); fi
+    [[ $do_apply -eq 1 ]] || sddm_args+=(--no-apply)
+
+    if [[ $do_build -eq 1 ]]; then cmd_build; fi
     cmd_install "${install_args[@]}"
-    cmd_sddm "${sddm_args[@]}"
+    if [[ $do_sddm -eq 1 ]]; then cmd_sddm "${sddm_args[@]}"; fi
 }
 
 command_name="${1:-help}"
@@ -355,6 +517,7 @@ case "$command_name" in
     setup|all)     cmd_setup "$@" ;;
     build)         cmd_build "$@" ;;
     install)       cmd_install "$@" ;;
+    icons)         cmd_icons ;;
     sddm)          cmd_sddm "$@" ;;
     blur)          cmd_blur "$@" ;;
     uninstall)     cmd_uninstall "$@" ;;
